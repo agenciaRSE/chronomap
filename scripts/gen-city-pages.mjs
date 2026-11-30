@@ -857,7 +857,7 @@ export function generate() {
     { loc: `${SITE}/es/flight-route-map`, mod: '2026-07-06' },
     { loc: `${SITE}/es/clock-widget`, mod: '2026-07-06' },
     { loc: `${SITE}/es/about`, mod: '2026-11-02' },
-    { loc: `${SITE}/es/privacy`, mod: '2026-11-02' },
+    { loc: `${SITE}/es/privacy`, mod: '2026-11-30' },
     { loc: `${SITE}/time`, mod: HUB_UPDATED },
     { loc: `${SITE}/time-zone-converter`, mod: '2026-11-03' },
     { loc: `${SITE}/time-zone-map`, mod: '2026-11-14' },
@@ -869,7 +869,7 @@ export function generate() {
     { loc: `${SITE}/clock-widget`, mod: '2026-11-14' },
     { loc: `${SITE}/windows`, mod: '2026-07-06' },
     { loc: `${SITE}/about`, mod: '2026-11-02' },
-    { loc: `${SITE}/privacy`, mod: '2026-11-02' },
+    { loc: `${SITE}/privacy`, mod: '2026-11-30' },
     ...indexedCities.map((c) => ({ loc: `${SITE}/time/${c.slug}`, mod: CITY_UPDATED })),
     ...zonePairs.map(([a, b]) => ({ loc: `${SITE}/time/${a.slug}-to-${b.slug}`, mod: ZONE_UPDATED })),
   ];

@@ -198,6 +198,8 @@ const ES: Record<string, string> = {
   'Help keep the servers running.': 'Ayuda a mantener los servidores.',
   'Web Development': 'Desarrollo web',
   'We bring your ideas to life.': 'Damos vida a tus ideas.',
+  'Privacy Policy': 'Política de privacidad',
+  'What data is used and why.': 'Qué datos se usan y para qué.',
   'Changelog': 'Novedades',
   'All rights reserved.': 'Todos los derechos reservados.',
   // Clock widget builder

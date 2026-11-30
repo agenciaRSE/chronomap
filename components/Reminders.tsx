@@ -106,9 +106,9 @@ export const Reminders: React.FC = () => {
         title={t('Reminders')}
         aria-label={t('Reminders')}
         aria-expanded={open}
-        className="relative flex items-center justify-center p-1.5 text-zinc-400 hover:text-white bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 hover:border-zinc-600 rounded-md transition-all"
+        className="relative flex items-center justify-center w-9 h-9 md:w-auto md:h-auto md:p-1.5 text-zinc-400 hover:text-white bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 hover:border-zinc-600 rounded-md transition-all"
       >
-        <Bell className="w-3 h-3" />
+        <Bell className="w-4 h-4 md:w-3 md:h-3" />
         {list.length > 0 && (
           <span className="absolute -top-1.5 -right-1.5 min-w-4 h-4 px-1 rounded-full bg-blue-600 text-[9px] font-bold text-white flex items-center justify-center">
             {list.length}

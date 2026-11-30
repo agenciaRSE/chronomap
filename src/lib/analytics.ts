@@ -4,6 +4,7 @@
 // both once per page. Not loaded on the /embed widget (runs on 3rd-party sites).
 import { inject } from '@vercel/analytics';
 import { injectSpeedInsights } from '@vercel/speed-insights';
+import './androidApp'; // every page with navigation must record an Android app launch
 
 inject();
 injectSpeedInsights();

@@ -1,6 +1,7 @@
 
 import React, { useState, useEffect, useCallback, useRef, Suspense, lazy } from 'react';
 import { NewsTicker } from './components/NewsTicker';
+import { inAndroidApp } from './src/lib/androidApp';
 import { AnimatedLogo } from './components/AnimatedLogo';
 // Lazy-load the map (d3 + topojson + globe) so the header/clock paint first and
 // the heavy chart chunk streams in after — better LCP on the app.
@@ -512,8 +513,9 @@ const App: React.FC = () => {
   const offsetInfo = getOffsetDisplay();
 
   return (
-    <div className="flex flex-col h-[100dvh] text-foreground font-sans overflow-hidden selection:bg-primary/30 relative bg-black titlebar-offset">
-      <NewsTicker />
+    <div className={`flex flex-col h-[100dvh] text-foreground font-sans overflow-hidden selection:bg-primary/30 relative bg-black ${inAndroidApp ? '' : 'titlebar-offset'}`}>
+      {/* No news in the Android app, so it needs no space reserved for the bar either. */}
+      {!inAndroidApp && <NewsTicker />}
       
       {/* Header */}
       <header className="flex-none h-28 border-b border-zinc-800 flex items-center justify-between px-4 md:px-6 bg-black/80 backdrop-blur-md z-40">
@@ -523,18 +525,18 @@ const App: React.FC = () => {
 
             <button
               onClick={() => setShowAbout(true)}
-              className="flex md:hidden items-center justify-center p-1.5 text-zinc-400 hover:text-white bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 hover:border-zinc-600 rounded-md transition-all"
+              className="flex md:hidden items-center justify-center w-9 h-9 text-zinc-400 hover:text-white bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 hover:border-zinc-600 rounded-md transition-all"
               title={t('About & Changelog')}
               aria-label={t('About ChronoMap')}
             >
-              <Info className="w-3 h-3" />
+              <Info className="w-4 h-4" />
             </button>
           </div>
 
           {/* Mobile list toggle sits under the logo so it clears the centered clock */}
           <button
             onClick={() => setIsMobileListOpen(!isMobileListOpen)}
-            className={`flex md:hidden items-center gap-1.5 px-2 py-1.5 rounded-md text-[10px] font-bold uppercase tracking-wider border transition-all ${isMobileListOpen ? 'bg-blue-500/10 text-blue-400 border-blue-500/30' : 'bg-zinc-900 text-zinc-400 border-zinc-800'}`}
+            className={`flex md:hidden items-center gap-1.5 px-2 h-9 rounded-md text-[10px] font-bold uppercase tracking-wider border transition-all ${isMobileListOpen ? 'bg-blue-500/10 text-blue-400 border-blue-500/30' : 'bg-zinc-900 text-zinc-400 border-zinc-800'}`}
           >
             {isMobileListOpen ? <MapIcon className="w-3 h-3" /> : <List className="w-3 h-3" />}
             <span>{isMobileListOpen ? t('Map') : t('List')}</span>
@@ -558,7 +560,7 @@ const App: React.FC = () => {
            </div>
 
            <div className="flex items-baseline gap-3">
-              <div className={`max-[339px]:text-3xl text-4xl md:text-5xl font-mono font-bold tabular-nums tracking-tighter leading-none ${timeState.mode === 'live' ? 'text-white' : offsetInfo.color} drop-shadow-2xl`}>
+              <div className={`max-[374px]:text-3xl text-4xl md:text-5xl font-mono font-bold tabular-nums tracking-tighter leading-none ${timeState.mode === 'live' ? 'text-white' : offsetInfo.color} drop-shadow-2xl`}>
                 {timeState.formattedTime}
               </div>
            </div>
@@ -591,9 +593,9 @@ const App: React.FC = () => {
                 onClick={handleShareView}
                 title={t('Copy a link to this view')}
                 aria-label={t('Share this view')}
-                className="flex items-center justify-center p-1.5 text-zinc-400 hover:text-white bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 hover:border-zinc-600 rounded-md transition-all"
+                className="flex items-center justify-center w-9 h-9 md:w-auto md:h-auto md:p-1.5 text-zinc-400 hover:text-white bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 hover:border-zinc-600 rounded-md transition-all"
               >
-                {shareCopied ? <Check className="w-3 h-3 text-green-500" /> : <Link2 className="w-3 h-3" />}
+                {shareCopied ? <Check className="w-4 h-4 md:w-3 md:h-3 text-green-500" /> : <Link2 className="w-4 h-4 md:w-3 md:h-3" />}
               </button>
              <Reminders />
              <button
@@ -765,7 +767,7 @@ const App: React.FC = () => {
           </div>
 
           {/* Center: Play/Pause, Calendar & Back to Present */}
-          <div className="flex items-center justify-center gap-2 md:gap-3 bg-zinc-900/50 p-1.5 rounded-xl border border-zinc-800/50 shadow-lg w-fit mx-auto md:col-span-1">
+          <div className="flex items-center justify-center gap-1 md:gap-3 bg-zinc-900/50 p-1.5 rounded-xl border border-zinc-800/50 shadow-lg w-fit mx-auto md:col-span-1">
              <button 
                 onClick={() => setIsPaused(!isPaused)}
                 className={`p-2.5 rounded-lg transition-all flex items-center gap-2 ${isPaused ? 'bg-amber-500/10 text-amber-500 ring-1 ring-amber-500/20' : 'bg-zinc-800 text-zinc-200 hover:bg-zinc-700'}`}
@@ -774,23 +776,23 @@ const App: React.FC = () => {
                 <span className="hidden md:inline text-xs font-medium pr-1">{isPaused ? t('Resume') : t('Pause')}</span>
              </button>
 
-             <div className="h-6 w-[1px] bg-zinc-800"></div>
+             <div className="hidden md:block h-6 w-[1px] bg-zinc-800"></div>
 
              <div className="flex items-center gap-1">
                 <div className="relative group">
-                    <div className="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none">
+                    <div className="hidden md:flex absolute inset-y-0 left-0 pl-2.5 items-center pointer-events-none">
                       <Calendar className="h-3 w-3 text-zinc-500" />
                     </div>
                     <input 
                       type="datetime-local"
                       value={format(timeState.current, "yyyy-MM-dd'T'HH:mm")}
                       onChange={handleCustomDateChange}
-                      className="bg-transparent border-none text-xs text-zinc-300 focus:ring-0 pl-7 md:pl-8 py-1 w-[132px] md:w-[220px] font-mono cursor-pointer"
+                      className="bg-transparent border-none text-[11px] tracking-tight md:text-xs md:tracking-normal text-zinc-300 focus:ring-0 pl-1 md:pl-8 py-1 w-[146px] md:w-[220px] font-mono cursor-pointer"
                       style={{ colorScheme: 'dark' }}
                     />
                 </div>
                 <button 
-                  className="p-1.5 rounded-md hover:bg-green-500/20 hover:text-green-500 text-zinc-600 transition-colors"
+                  className="flex items-center justify-center w-9 h-9 md:w-auto md:h-auto md:p-1.5 rounded-md hover:bg-green-500/20 hover:text-green-500 text-zinc-600 transition-colors"
                   title={t('Set Date and Time')}
                   aria-label={t('Set Date and Time')}
                   onClick={() => setIsPaused(true)}
@@ -799,7 +801,7 @@ const App: React.FC = () => {
                 </button>
              </div>
 
-             <div className="h-6 w-[1px] bg-zinc-800"></div>
+             <div className="hidden md:block h-6 w-[1px] bg-zinc-800"></div>
 
              <button 
                 onClick={resetToLive}
@@ -815,7 +817,6 @@ const App: React.FC = () => {
                 <span className="hidden md:inline text-xs font-medium">{t('Live')}</span>
              </button>
 
-             <div className="md:hidden h-6 w-[1px] bg-zinc-800"></div>
              <div className="md:hidden">
                 <SiteMenu />
              </div>

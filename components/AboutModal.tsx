@@ -1,7 +1,8 @@
 
 import React from 'react';
-import { X, Bug, Heart, Code, GitCommit, ExternalLink } from 'lucide-react';
-import { t } from '../src/lib/i18n';
+import { X, Bug, Heart, Code, GitCommit, ExternalLink, ShieldCheck, ChevronRight } from 'lucide-react';
+import { t, isES } from '../src/lib/i18n';
+import { inAndroidApp } from '../src/lib/androidApp';
 
 interface AboutModalProps {
   onClose: () => void;
@@ -47,7 +48,8 @@ export const AboutModal: React.FC<AboutModalProps> = ({ onClose }) => {
               <ExternalLink className="w-4 h-4 text-zinc-600 group-hover:text-foreground transition-colors" />
             </a>
 
-            <a 
+            {/* Hidden in the Android app: Google Play restricts links to outside payment methods. */}
+            {!inAndroidApp && <a 
               href="https://www.paypal.com/paypalme/dmeijide"
               target="_blank"
               rel="noopener noreferrer"
@@ -63,7 +65,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({ onClose }) => {
                 </div>
               </div>
               <ExternalLink className="w-4 h-4 text-zinc-600 group-hover:text-foreground transition-colors" />
-            </a>
+            </a>}
 
             <a 
               href="https://agenciarse.com"
@@ -81,6 +83,22 @@ export const AboutModal: React.FC<AboutModalProps> = ({ onClose }) => {
                 </div>
               </div>
               <ExternalLink className="w-4 h-4 text-zinc-600 group-hover:text-foreground transition-colors" />
+            </a>
+
+            <a
+              href={isES ? '/es/privacy' : '/privacy'}
+              className="flex items-center justify-between p-3 rounded-lg border border-zinc-800 bg-zinc-900/50 hover:bg-zinc-800 hover:border-zinc-700 transition-all group"
+            >
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-emerald-500/10 text-emerald-400 rounded-md">
+                  <ShieldCheck className="w-4 h-4" />
+                </div>
+                <div>
+                  <div className="text-sm font-medium text-foreground">{t('Privacy Policy')}</div>
+                  <div className="text-xs text-muted-foreground">{t('What data is used and why.')}</div>
+                </div>
+              </div>
+              <ChevronRight className="w-4 h-4 text-zinc-600 group-hover:text-foreground transition-colors" />
             </a>
           </div>
 
