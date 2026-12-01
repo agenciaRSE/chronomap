@@ -1,0 +1,21 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "chronomap",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-09-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  // Live site. The www DNS record must stay proxied (orange cloud) for this to apply.
+  // Rollback: delete this route in Cloudflare; traffic goes back to the DNS target.
+  "routes": [{ "pattern": "www.chronomap.top/*", "zone_name": "chronomap.top" }],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // Same URLs as Vercel's cleanUrls: /about serves about.html, /time serves time/index.html.
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page",
+    // Pages go through the Worker for the HTTPS redirect. Built files skip it, so they
+    // do not use up Worker requests.
+    "run_worker_first": ["/*", "!/assets/*", "!/icons/*"]
+  }
+}

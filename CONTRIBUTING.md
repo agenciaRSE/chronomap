@@ -25,7 +25,7 @@ Thanks for wanting to help! ChronoMap is small and friendly: every contribution 
 
 ## Guidelines
 
-- Keep it **client-side and private**: no accounts, no trackers, no new third-party scripts. The Content Security Policy in `vercel.json` will block them anyway.
+- Keep it **client-side and private**: no accounts, no trackers, no new third-party scripts. The Content Security Policy in `public/_headers` will block them anyway.
 - Time math goes through the IANA time zone database (`Intl`, `date-fns-tz`). Never hard-code UTC offsets: they change with daylight saving.
 - Add or update a test in `test/` when you change time zone logic, redirects or page content.
 - Keep the English and Spanish pages in sync when you change copy.

@@ -53,7 +53,7 @@ Everything is available in **English and Spanish**, and there is a free **[Windo
 - **No backend for the time math.** Every conversion uses the browser's own IANA time zone database through `Intl` and `date-fns-tz`, so daylight saving changes are always correct.
 - **Maps** are drawn with D3 and TopoJSON (`public/countries-110m.json`); city coordinates are resolved to time zones with `tz-lookup`.
 - **Every tool is its own lightweight page** (a Vite multi-page build), and a static page for each city and common time zone conversion is generated at build time by `scripts/gen-city-pages.mjs`, with the live clock added as a small React island.
-- **Privacy first.** No accounts and no ad trackers. The only analytics are Vercel's cookieless Web Analytics and Speed Insights. A strict Content Security Policy is set in `vercel.json`.
+- **Privacy first.** No accounts and no ad trackers. The only analytics are Cloudflare's cookieless Web Analytics. A strict Content Security Policy is set in `public/_headers` (Cloudflare) and mirrored in `vercel.json`.
 
 ### Tech stack
 
@@ -62,7 +62,7 @@ Everything is available in **English and Spanish**, and there is a free **[Windo
 ![Vite](https://img.shields.io/badge/Vite_6-646CFF?style=flat-square&logo=vite&logoColor=white)
 ![D3](https://img.shields.io/badge/D3-F9A03C?style=flat-square&logo=d3dotjs&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS_4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
-![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white)
+![Cloudflare](https://img.shields.io/badge/Cloudflare_Workers-F38020?style=flat-square&logo=cloudflare&logoColor=white)
 
 ## 🚀 Run it locally
 
@@ -81,6 +81,7 @@ npm run dev        # http://localhost:3000
 | `npm run build` | Type-check and production build into `dist/` |
 | `npm test` | Unit tests (time zones, calendar, redirects, page content) |
 | `npm run lint` | TypeScript check without emitting |
+| `npm run deploy` | Test, build and publish to Cloudflare, then notify IndexNow (maintainers; pushing to GitHub does not deploy there) |
 
 ### Project map
 
@@ -90,7 +91,8 @@ components/            MapChart (2D/3D), TimeScrubber, LocationSearch, DiscordGe
 src/                   one entry per tool page + data (cities, zones, airports)
 scripts/               static page generator for tools and city pages
 es/                    Spanish versions of every page
-api/                   small serverless function for the news ticker
+worker/                Cloudflare Worker: redirects and the news ticker proxy
+api/                   the same news proxy as a Vercel function (fallback host)
 test/                  node:test suites
 ```
 
