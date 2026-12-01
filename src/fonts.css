@@ -1,0 +1,5 @@
+/* Self-hosted Inter and JetBrains Mono (variable, OFL-1.1). Linked from every
+ * HTML page, so visitors' browsers never request fonts from a third party.
+ * Each file only downloads when the page uses characters from its subset. */
+@import "@fontsource-variable/inter/wght.css";
+@import "@fontsource-variable/jetbrains-mono/wght.css";

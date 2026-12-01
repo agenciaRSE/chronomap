@@ -26,7 +26,7 @@ export const Clock: React.FC<{ tz: string; city: string; theme: 'dark' | 'light'
   return (
     <div
       style={{
-        fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+        fontFamily: "'JetBrains Mono Variable', ui-monospace, monospace",
         background: dark ? 'rgba(9,9,11,0.92)' : 'rgba(255,255,255,0.95)',
         color: dark ? '#fafafa' : '#18181b',
         border: `1px solid ${dark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)'}`,
@@ -65,7 +65,7 @@ export const SnippetBuilder: React.FC<{ tz: string; city: string; theme: 'dark' 
   };
   const input: React.CSSProperties = { background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 8, color: '#fafafa', padding: '8px 12px', fontSize: 14, width: '100%' };
   return (
-    <div style={{ maxWidth: 520, margin: '0 auto', fontFamily: "'Inter', system-ui, sans-serif", color: '#a1a1aa' }}>
+    <div style={{ maxWidth: 520, margin: '0 auto', fontFamily: "'Inter Variable', system-ui, sans-serif", color: '#a1a1aa' }}>
       <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 32 }}>
         <Clock tz={tz} city={city} theme={theme} />
       </div>
@@ -87,7 +87,7 @@ export const SnippetBuilder: React.FC<{ tz: string; city: string; theme: 'dark' 
           <button key={th} onClick={() => setTheme(th)} style={{ padding: '6px 14px', fontSize: 13, borderRadius: 8, cursor: 'pointer', textTransform: 'capitalize', border: `1px solid ${theme === th ? '#3b82f6' : 'rgba(255,255,255,0.12)'}`, background: theme === th ? 'rgba(59,130,246,0.15)' : 'transparent', color: theme === th ? '#fff' : '#a1a1aa' }}>{t(th)}</button>
         ))}
       </div>
-      <textarea readOnly value={code} onFocus={(e) => e.currentTarget.select()} style={{ ...input, height: 90, fontFamily: "'JetBrains Mono', monospace", fontSize: 12, resize: 'none' }} />
+      <textarea readOnly value={code} onFocus={(e) => e.currentTarget.select()} style={{ ...input, height: 90, fontFamily: "'JetBrains Mono Variable', monospace", fontSize: 12, resize: 'none' }} />
       <button onClick={copy} style={{ marginTop: 10, padding: '9px 18px', fontSize: 14, fontWeight: 500, borderRadius: 8, cursor: 'pointer', border: '1px solid rgba(59,130,246,0.3)', background: '#2563eb', color: '#fff' }}>
         {copied ? t('Copied!') : t('Copy embed code')}
       </button>

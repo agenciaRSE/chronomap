@@ -54,9 +54,7 @@ const LOGO = `<a href="/" class="inline-flex items-center gap-3 mb-8 group shrin
       <span class="text-[20px] font-semibold tracking-tight text-white group-hover:text-blue-400 transition-colors">ChronoMap</span>
     </a>`;
 
-const HEAD_FONTS = `<link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@300;400;700&display=swap" rel="stylesheet">`;
+const HEAD_FONTS = `<link rel="stylesheet" href="/src/fonts.css">`;
 
 // Sticky top nav for the static interior pages — real crawlable internal links on
 // every page (helps SEO + navigation). `alt` is the other-language twin URL (or '').
