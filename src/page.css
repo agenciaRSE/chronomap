@@ -99,6 +99,11 @@ body::after {
   to { background-position: -220% 0; }
 }
 
+/* ── Inside the Android app: hide links to its own Play listing ───────────*/
+.android-app [data-hide-in-app] {
+  display: none !important;
+}
+
 /* ── Entrance reveal (on load) ────────────────────────────────────────────*/
 @keyframes fade-up {
   from { opacity: 0; transform: translateY(14px); }

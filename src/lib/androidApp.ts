@@ -21,3 +21,11 @@ function detect(): boolean {
 }
 
 export const inAndroidApp = detect();
+
+// Links to the Play listing make no sense inside the app itself: pages mark them with
+// data-hide-in-app, and page.css hides them under this class.
+if (inAndroidApp && typeof document !== 'undefined') {
+  document.documentElement.classList.add('android-app');
+}
+
+export const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=top.chronomap.app';

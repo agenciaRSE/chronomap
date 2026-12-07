@@ -123,6 +123,7 @@ const FOOTER = `<footer class="w-full text-center mt-2 reveal">
             <a href="/windows" class="hover:text-zinc-300 transition-colors">Windows app</a>
             <a href="/time-zone-converter" class="hover:text-zinc-300 transition-colors">Time zone converter</a>
             <a href="/about" class="hover:text-zinc-300 transition-colors">About</a>
+            <a href="/android" class="hover:text-zinc-300 transition-colors" data-hide-in-app>Android app</a>
             <a href="/privacy" class="hover:text-zinc-300 transition-colors">Privacy</a>
           </nav>
         </div>
@@ -509,6 +510,7 @@ function cityPageEs(c, es, x) {
             <a href="/es/meeting-planner" class="hover:text-zinc-300 transition-colors">Planificador de reuniones</a>
             <a href="/es/time-zone-converter" class="hover:text-zinc-300 transition-colors">Conversor de husos horarios</a>
             <a href="/es/about" class="hover:text-zinc-300 transition-colors">Sobre ChronoMap</a>
+            <a href="/es/android" class="hover:text-zinc-300 transition-colors" data-hide-in-app>App para Android</a>
             <a href="/es/privacy" class="hover:text-zinc-300 transition-colors">Privacidad</a>
             <a href="/time/${c.slug}" class="hover:text-zinc-300 transition-colors" hreflang="en">English</a>
           </nav>
@@ -854,6 +856,7 @@ export function generate() {
     { loc: `${SITE}/es/jet-lag-calculator`, mod: '2026-11-03' },
     { loc: `${SITE}/es/flight-route-map`, mod: '2026-07-06' },
     { loc: `${SITE}/es/clock-widget`, mod: '2026-07-06' },
+    { loc: `${SITE}/es/android`, mod: '2026-12-07' },
     { loc: `${SITE}/es/about`, mod: '2026-11-02' },
     { loc: `${SITE}/es/privacy`, mod: '2026-12-01' },
     { loc: `${SITE}/time`, mod: HUB_UPDATED },
@@ -865,7 +868,8 @@ export function generate() {
     { loc: `${SITE}/jet-lag-calculator`, mod: '2026-11-14' },
     { loc: `${SITE}/flight-route-map`, mod: '2026-07-06' },
     { loc: `${SITE}/clock-widget`, mod: '2026-11-14' },
-    { loc: `${SITE}/windows`, mod: '2026-07-06' },
+    { loc: `${SITE}/android`, mod: '2026-12-07' },
+    { loc: `${SITE}/windows`, mod: '2026-12-07' },
     { loc: `${SITE}/about`, mod: '2026-11-02' },
     { loc: `${SITE}/privacy`, mod: '2026-12-01' },
     ...indexedCities.map((c) => ({ loc: `${SITE}/time/${c.slug}`, mod: CITY_UPDATED })),

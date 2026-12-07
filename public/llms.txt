@@ -19,6 +19,7 @@ All times use each location's live IANA time zone, so daylight saving time is al
 
 ## Apps
 
+- [ChronoMap for Android](https://www.chronomap.top/android): Free ChronoMap app on Google Play for Android 7.0 or later.
 - [ChronoMap for Windows](https://www.chronomap.top/windows): Free ChronoMap app on the Microsoft Store for Windows 10 and 11.
 
 ## About

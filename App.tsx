@@ -80,6 +80,7 @@ const NAV_LINKS: { href: string; label: string }[] = [
   { href: isES ? '/es/jet-lag-calculator' : '/jet-lag-calculator', label: t('Jet lag') },
   { href: isES ? '/es/flight-route-map' : '/flight-route-map', label: t('Flight route') },
   { href: isES ? '/es/discord-timestamp-generator' : '/discord-timestamp-generator', label: t('Discord timestamps') },
+  ...(inAndroidApp ? [] : [{ href: isES ? '/es/android' : '/android', label: t('Android app') }]),
   { href: '/windows', label: t('Windows app') },
   { href: isES ? '/es/clock-widget' : '/clock-widget', label: t('Embed a clock') },
   { href: isES ? '/es/about' : '/about', label: t('About') },

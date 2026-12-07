@@ -1,8 +1,8 @@
 
 import React from 'react';
-import { X, Bug, Heart, Code, GitCommit, ExternalLink, ShieldCheck, ChevronRight } from 'lucide-react';
+import { X, Bug, Heart, Code, GitCommit, ExternalLink, ShieldCheck, ChevronRight, Smartphone } from 'lucide-react';
 import { t, isES } from '../src/lib/i18n';
-import { inAndroidApp } from '../src/lib/androidApp';
+import { inAndroidApp, PLAY_STORE_URL } from '../src/lib/androidApp';
 
 interface AboutModalProps {
   onClose: () => void;
@@ -47,6 +47,24 @@ export const AboutModal: React.FC<AboutModalProps> = ({ onClose }) => {
               </div>
               <ExternalLink className="w-4 h-4 text-zinc-600 group-hover:text-foreground transition-colors" />
             </a>
+
+            {!inAndroidApp && <a
+              href={`${PLAY_STORE_URL}&utm_source=chronomap.top&utm_medium=website&utm_campaign=about_modal`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-between p-3 rounded-lg border border-zinc-800 bg-zinc-900/50 hover:bg-zinc-800 hover:border-zinc-700 transition-all group"
+            >
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-green-500/10 text-green-400 rounded-md">
+                  <Smartphone className="w-4 h-4" />
+                </div>
+                <div>
+                  <div className="text-sm font-medium text-foreground">{t('Get it on Google Play')}</div>
+                  <div className="text-xs text-muted-foreground">{t('ChronoMap for Android, free.')}</div>
+                </div>
+              </div>
+              <ExternalLink className="w-4 h-4 text-zinc-600 group-hover:text-foreground transition-colors" />
+            </a>}
 
             {/* Hidden in the Android app: Google Play restricts links to outside payment methods. */}
             {!inAndroidApp && <a 

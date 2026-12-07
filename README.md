@@ -8,6 +8,7 @@
 A free, open-source world clock, time zone map and toolkit: 2D map and 3D globe, meeting planner, time zone converter, flight tools and a Discord timestamp generator. No account, no ads, everything runs in your browser.
 
 [![Live site](https://img.shields.io/badge/live-chronomap.top-2563eb?style=for-the-badge&logo=googlechrome&logoColor=white)](https://www.chronomap.top)
+[![Android app](https://img.shields.io/badge/Google_Play-Android_app-34A853?style=for-the-badge&logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=top.chronomap.app)
 [![Windows app](https://img.shields.io/badge/Microsoft_Store-Windows_app-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://apps.microsoft.com/detail/9pbr7jfs1mx0)
 [![License: MIT](https://img.shields.io/badge/license-MIT-a855f7?style=for-the-badge)](LICENSE)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-22c55e?style=for-the-badge)](CONTRIBUTING.md)
@@ -35,7 +36,7 @@ A free, open-source world clock, time zone map and toolkit: 2D map and 3D globe,
 | ⏱️ **[Clock widget](https://www.chronomap.top/clock-widget)** | A free live clock you can embed on any website. |
 | 🏙️ **[City pages](https://www.chronomap.top/time)** | Local time, UTC offset and daylight saving dates for 200 cities. |
 
-Everything is available in **English and Spanish**, and there is a free **[Windows app](https://www.chronomap.top/windows)** on the Microsoft Store.
+Everything is available in **English and Spanish**, and there are free apps for **[Android](https://www.chronomap.top/android)** on Google Play and **[Windows](https://www.chronomap.top/windows)** on the Microsoft Store.
 
 <table>
   <tr>
