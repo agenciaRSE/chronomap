@@ -3,7 +3,7 @@
 // public/<key>.txt. Run by `npm run deploy`, once the new pages are live.
 import { readFileSync } from 'node:fs';
 
-const KEY = '6b1f0a9c7d3e42588a0c5f4b2e9d17c3';
+const KEY = '177c3ddb0291ea238117c0e8d9eb506f';
 
 try {
   const sitemap = readFileSync(new URL('../public/sitemap.xml', import.meta.url), 'utf8');
