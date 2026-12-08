@@ -104,14 +104,26 @@ const LangSwitch: React.FC = () => {
 const SiteMenu: React.FC = () => {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const [maxH, setMaxH] = useState<number>();
 
   useEffect(() => {
     if (!open) return;
     const onDoc = (e: MouseEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
     };
+    // The panel opens upwards: keep it below the header on short screens and scroll inside it.
+    const fit = () => {
+      const top = ref.current?.getBoundingClientRect().top ?? 0;
+      const headerBottom = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0;
+      setMaxH(Math.max(160, top - headerBottom - 16));
+    };
+    fit();
     document.addEventListener('mousedown', onDoc);
-    return () => document.removeEventListener('mousedown', onDoc);
+    window.addEventListener('resize', fit);
+    return () => {
+      document.removeEventListener('mousedown', onDoc);
+      window.removeEventListener('resize', fit);
+    };
   }, [open]);
 
   return (
@@ -127,7 +139,8 @@ const SiteMenu: React.FC = () => {
       </button>
       <nav
         aria-label={t('ChronoMap pages')}
-        className={`absolute bottom-full right-0 mb-2 w-56 bg-zinc-900/95 backdrop-blur-md border border-zinc-800 rounded-xl shadow-2xl overflow-hidden py-1 z-50 transition-all duration-200 ${
+        style={{ maxHeight: maxH }}
+        className={`absolute bottom-full right-0 mb-2 w-56 bg-zinc-900/95 backdrop-blur-md border border-zinc-800 rounded-xl shadow-2xl overflow-y-auto overscroll-contain py-1 z-50 transition-all duration-200 ${
           open ? 'opacity-100 visible translate-y-0' : 'opacity-0 invisible translate-y-1 pointer-events-none'
         }`}
       >
