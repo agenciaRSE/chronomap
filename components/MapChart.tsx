@@ -397,6 +397,7 @@ export const MapChart: React.FC<MapChartProps> = ({ currentTime, onMapClick, loc
     if (isGlobe) {
       g.attr("transform", null);
       let totalMovement = 0;
+      let pinched = false; // a second finger turned this touch into a pinch: no click or inertia on release
       const { width, height } = dimensions;
       const baseScale = Math.min(width, height) / 2.2;
 
@@ -414,6 +415,7 @@ export const MapChart: React.FC<MapChartProps> = ({ currentTime, onMapClick, loc
           }
           velocityRef.current = [0, 0];
           totalMovement = 0;
+          pinched = false;
           svg.style("cursor", "grabbing");
         })
         .on("drag", (event) => {
@@ -432,6 +434,7 @@ export const MapChart: React.FC<MapChartProps> = ({ currentTime, onMapClick, loc
         })
         .on("end", (event) => {
           svg.style("cursor", "crosshair");
+          if (pinched) return;
           if (Math.hypot(...velocityRef.current) > 0.1) {
             const inertiaLoop = () => {
               const decay = 0.95;
@@ -498,13 +501,20 @@ export const MapChart: React.FC<MapChartProps> = ({ currentTime, onMapClick, loc
           return false;
         })
         // sourceEvent is null for programmatic zooms: only a user gesture cancels centering.
-        .on("start", (event) => { if (event.sourceEvent) svg.interrupt("centering"); })
+        .on("start", (event) => {
+          if (!event.sourceEvent) return;
+          svg.interrupt("centering");
+          if (event.sourceEvent.touches) pinched = true;
+        })
         .on("zoom", (event) => {
           setGlobeZoom(event.transform.k);
         });
 
-      svg.call(drag).style("cursor", "crosshair");
+      // Zoom before drag: phones deliver the two fingers as separate touchstarts, so the
+      // first finger starts a drag, and d3-drag stops every later touchmove from reaching
+      // a zoom registered after it. The pinch then only applied on release, or never.
       svg.call(zoom).on("dblclick.zoom", null);
+      svg.call(drag).style("cursor", "crosshair");
       svg.call(zoom.transform, d3.zoomIdentity.scale(globeZoomRef.current));
       zoomBehaviorRef.current = zoom;
 
