@@ -32,6 +32,4 @@ export type TimeMode = 'live' | 'custom';
 export interface TimeState {
   current: Date;
   mode: TimeMode;
-  formattedTime: string;
-  formattedDate: string;
 }

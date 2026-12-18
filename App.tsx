@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect, useCallback, useRef, Suspense, lazy } from 'react';
+import { SuggestedCities } from './components/SuggestedCities';
 import { NewsTicker } from './components/NewsTicker';
 import { inAndroidApp } from './src/lib/androidApp';
 import { AnimatedLogo } from './components/AnimatedLogo';
@@ -12,14 +13,13 @@ import { AboutModal } from './components/AboutModal';
 import { TimeScrubber } from './components/TimeScrubber';
 import { LocationSearch } from './components/LocationSearch';
 import { Reminders } from './components/Reminders';
-import { MAJOR_CITIES } from './constants';
 import { MapClickEvent, TimeState, SavedLocation, City } from './types';
 import { t, isES, dateLocale } from './src/lib/i18n';
-import { addHours, subHours, differenceInMinutes, addMinutes, addDays, addWeeks, addMonths } from 'date-fns';
-import { format, toZonedTime } from 'date-fns-tz';
+import { addHours, addMinutes, addDays, addWeeks, addMonths } from 'date-fns';
+import { format, formatInTimeZone } from 'date-fns-tz';
 import tzlookup from 'tz-lookup';
 import { animate } from 'motion/react';
-import { Play, Pause, RotateCcw, ChevronLeft, ChevronRight, Share2, Calendar, Check, X, MapPin, Clock, History, Zap, Info, Pin, ChevronUp, ChevronDown, List, Map as MapIcon, Trash2, Menu, Link2 } from 'lucide-react';
+import { Play, Pause, RotateCcw, ChevronLeft, ChevronRight, Share2, Calendar, Check, X, Clock, History, Zap, Info, Pin, ChevronUp, ChevronDown, List, Map as MapIcon, Trash2, Menu, Link2 } from 'lucide-react';
 import { localizePlace } from './src/lib/placeNames';
 
 // Configuration for time steps
@@ -57,14 +57,29 @@ const encodeShareState = (locations: SavedLocation[], timeState: TimeState, view
 
 // Decode a shared `v` array back into a MapView (null if absent/malformed).
 const viewFromPayload = (v?: number[]): MapView | null =>
-  v && v.length === 8
+  Array.isArray(v) && v.length === 8 && v.every(Number.isFinite) &&
+  (v[0] === 0 || v[0] === 1) && Math.abs(v[2]) <= 90 &&
+  v[4] >= .5 && v[4] <= 8 && v[7] >= 1 && v[7] <= 12
     ? { g: v[0] === 1, r: [v[1], v[2], v[3]], z: v[4], t: [v[5], v[6], v[7]] }
     : null;
+
+function validLocation(name: string, lat: number, lng: number, timezone?: string) {
+  if (typeof name !== 'string' || !name.trim() || !Number.isFinite(lat) || Math.abs(lat) > 90 ||
+      !Number.isFinite(lng) || Math.abs(lng) > 180) return false;
+  if (!timezone) return true;
+  if (typeof timezone !== 'string') return false;
+  try { new Intl.DateTimeFormat('en', { timeZone: timezone }); return true; }
+  catch { return false; }
+}
 
 const decodeShareState = (s: string): SharePayload => {
   const b64 = s.replace(/-/g, '+').replace(/_/g, '/');
   const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
-  return JSON.parse(new TextDecoder().decode(bytes));
+  const payload: SharePayload = JSON.parse(new TextDecoder().decode(bytes));
+  if (!Array.isArray(payload.l)) throw new Error('Invalid shared locations');
+  payload.l = payload.l.filter(row => Array.isArray(row) && validLocation(...row));
+  if (typeof payload.t !== 'number' || !Number.isFinite(new Date(payload.t).getTime())) delete payload.t;
+  return payload;
 };
 
 // Footer "Explore" menu — internal links to the standalone SEO pages. Real
@@ -144,6 +159,7 @@ const SiteMenu: React.FC = () => {
           open ? 'opacity-100 visible translate-y-0' : 'opacity-0 invisible translate-y-1 pointer-events-none'
         }`}
       >
+        <div className="md:hidden px-3 py-1"><LangSwitch /></div>
         {NAV_LINKS.map((l) => (
           <a
             key={l.href}
@@ -165,9 +181,7 @@ const App: React.FC = () => {
   // Application simulated time
   const [timeState, setTimeState] = useState<TimeState>({
     current: new Date(),
-    mode: 'live',
-    formattedTime: '',
-    formattedDate: ''
+    mode: 'live'
   });
 
   // Time Step Selection State (Default to 1 HOUR which is index 2)
@@ -177,7 +191,9 @@ const App: React.FC = () => {
   const [locations, setLocations] = useState<SavedLocation[]>(() => {
     try {
       const saved = localStorage.getItem('chronomap-pinned-locations');
-      return saved ? JSON.parse(saved) : [];
+      const pins = saved ? JSON.parse(saved) : [];
+      return Array.isArray(pins) ? pins.filter(loc => loc && typeof loc.id === 'string' &&
+        validLocation(loc.name, loc.lat, loc.lng, loc.timezone) && (loc.timezone || Number.isFinite(loc.lngOffset))) : [];
     } catch (e) {
       console.error("Failed to load saved locations", e);
       return [];
@@ -206,12 +222,13 @@ const App: React.FC = () => {
   });
   
   // Mobile View State: Default to map view on mobile, list view on desktop
-  const [isMobileListOpen, setIsMobileListOpen] = useState(window.innerWidth < 768 ? false : true);
+  const [isMobileListOpen, setIsMobileListOpen] = useState(false);
 
   // Persist pinned locations to localStorage whenever locations change
   useEffect(() => {
     const pinnedLocations = locations.filter(loc => loc.isPinned);
-    localStorage.setItem('chronomap-pinned-locations', JSON.stringify(pinnedLocations));
+    try { localStorage.setItem('chronomap-pinned-locations', JSON.stringify(pinnedLocations)); }
+    catch { /* Continue in memory when browser storage is blocked. */ }
   }, [locations]);
 
   // Check for PWA Shortcuts actions + shared-view state on mount
@@ -256,7 +273,7 @@ const App: React.FC = () => {
   }, []);
 
   const handleShareView = useCallback(async () => {
-    const token = encodeShareState(locations, timeState, mapViewRef.current);
+    const token = encodeShareState(locations, isPaused ? { ...timeState, mode: 'custom' } : timeState, mapViewRef.current);
     const url = `${window.location.origin}${isES ? '/es/' : '/'}?s=${token}`;
     try {
       await navigator.clipboard.writeText(url);
@@ -265,7 +282,7 @@ const App: React.FC = () => {
     }
     setShareCopied(true);
     setTimeout(() => setShareCopied(false), 2000);
-  }, [locations, timeState]);
+  }, [locations, timeState, isPaused]);
 
   // Real-time clock ticker
   useEffect(() => {
@@ -293,14 +310,8 @@ const App: React.FC = () => {
     return () => clearInterval(interval);
   }, [timeState.mode, isPaused, isScrubbing]);
 
-  // Update formatted strings for UI
-  useEffect(() => {
-    setTimeState(prev => ({
-      ...prev,
-      formattedTime: format(prev.current, 'HH:mm:ss'),
-      formattedDate: format(prev.current, isES ? 'EEE, d MMM yyyy' : 'EEE, MMM d, yyyy', { locale: dateLocale })
-    }));
-  }, [timeState.current]);
+  const formattedTime = format(timeState.current, 'HH:mm:ss');
+  const formattedDate = format(timeState.current, isES ? 'EEE, d MMM yyyy' : 'EEE, MMM d, yyyy', { locale: dateLocale });
 
   const handleMapClick = useCallback((data: MapClickEvent) => {
     let name = data.country || `Lat: ${data.lat.toFixed(1)}, Lng: ${data.lng.toFixed(1)}`;
@@ -318,20 +329,12 @@ const App: React.FC = () => {
       timezone = data.city.timezone || timezone;
     }
 
-    // Deduplication check
-    const isDuplicate = locations.some(loc => 
-      loc.name === name || 
+    const existing = locations.find(loc =>
+      loc.name === name ||
       (Math.abs(loc.lat - data.lat) < 0.01 && Math.abs(loc.lng - data.lng) < 0.01)
     );
-
-    if (isDuplicate) {
-      const existing = locations.find(loc => 
-        loc.name === name || 
-        (Math.abs(loc.lat - data.lat) < 0.01 && Math.abs(loc.lng - data.lng) < 0.01)
-      );
-      if (existing) {
-        setCenterTarget([existing.lng, existing.lat]);
-      }
+    if (existing) {
+      setCenterTarget([existing.lng, existing.lat]);
       return;
     }
 
@@ -348,9 +351,10 @@ const App: React.FC = () => {
 
     setLocations(prev => [...prev, newLocation]);
     setCenterTarget([newLocation.lng, newLocation.lat]);
-  }, []);
+  }, [locations]);
 
-  const handleCitySelect = (city: City) => {
+  const handleCitySelect = useCallback((city: City) => {
+    setIsMobileListOpen(false);
     let timezone = city.timezone;
     if (!timezone) {
       try {
@@ -381,7 +385,7 @@ const App: React.FC = () => {
     };
     setLocations(prev => [...prev, newLocation]);
     setCenterTarget([newLocation.lng, newLocation.lat]);
-  };
+  }, [locations]);
 
   // Stable identity: the MapChart centering effect depends on this callback,
   // and App re-renders every second (clock tick). An inline arrow gave a fresh
@@ -488,32 +492,19 @@ const App: React.FC = () => {
     setIsPaused(false);
   };
 
-  const getLocationTime = (loc: SavedLocation, baseTime: Date) => {
-    if (loc.timezone) {
-      return toZonedTime(baseTime, loc.timezone);
-    }
-    const utcTime = baseTime.getTime();
-    const offsetMs = loc.lngOffset * 3600 * 1000;
-    return new Date(utcTime + offsetMs);
-  };
-
   const formatLocationTime = (loc: SavedLocation, baseTime: Date, fmt: string) => {
-    const time = getLocationTime(loc, baseTime);
-    if (loc.timezone) {
-      return format(time, fmt, { locale: dateLocale });
-    }
-    // Arbitrary offset display hack using UTC
-    const shifted = new Date(baseTime.getTime() + (loc.lngOffset * 3600 * 1000));
-    return format(shifted, fmt, { timeZone: 'UTC', locale: dateLocale });
+    const time = loc.timezone ? baseTime : new Date(baseTime.getTime() + loc.lngOffset * 3600000);
+    return formatInTimeZone(time, loc.timezone || 'UTC', fmt, { locale: dateLocale });
   };
 
   // Calculate offset for display in header
   const getOffsetDisplay = () => {
-    const diffMins = differenceInMinutes(timeState.current, realTime);
+    const diffMins = Math.round((timeState.current.getTime() - realTime.getTime()) / 60000);
     const absMins = Math.abs(diffMins);
     const hours = Math.floor(absMins / 60);
     const mins = absMins % 60;
     
+    if (absMins < 1 && isPaused) return { text: t('Paused'), color: 'text-amber-400', bg: 'bg-amber-500/10' };
     if (absMins < 1) return { text: t('LIVE'), color: 'text-green-500', bg: 'bg-green-500/10' };
 
     const isFuture = diffMins > 0;
@@ -527,12 +518,12 @@ const App: React.FC = () => {
   const offsetInfo = getOffsetDisplay();
 
   return (
-    <div className={`flex flex-col h-[100dvh] text-foreground font-sans overflow-hidden selection:bg-primary/30 relative bg-black ${inAndroidApp ? '' : 'titlebar-offset'}`}>
+    <div className={`clock-app flex flex-col h-[100dvh] text-foreground font-sans overflow-hidden selection:bg-primary/30 relative bg-black ${inAndroidApp ? '' : 'titlebar-offset'}`}>
       {/* No news in the Android app, so it needs no space reserved for the bar either. */}
       {!inAndroidApp && <NewsTicker />}
       
       {/* Header */}
-      <header className="flex-none h-28 border-b border-zinc-800 flex items-center justify-between px-4 md:px-6 bg-black/80 backdrop-blur-md z-40">
+      <header className="relative flex-none h-24 border-b border-zinc-800 flex items-center justify-between px-4 md:px-6 bg-black/80 backdrop-blur-md z-40">
         <div className="flex flex-col md:flex-row items-start md:items-center gap-2 md:gap-3">
           <div className="flex items-center gap-2">
             <AnimatedLogo className="w-10 h-10 md:w-12 md:h-12" />
@@ -559,9 +550,8 @@ const App: React.FC = () => {
           <div className="hidden md:block">
             <div className="flex items-center gap-2">
               <h1 className="font-bold text-xl tracking-tight leading-none">ChronoMap</h1>
-              <span className="px-1.5 py-0.5 rounded text-[10px] bg-zinc-800 text-zinc-400 font-mono">v3.2.0</span>
             </div>
-            <span className="text-xs text-muted-foreground">{t('World Clock & Time Zone Map')}</span>
+            <span className="text-xs text-zinc-400">{t('World Clock & Time Zone Map')}</span>
           </div>
         </div>
         
@@ -574,13 +564,13 @@ const App: React.FC = () => {
            </div>
 
            <div className="flex items-baseline gap-3">
-              <div className={`max-[374px]:text-3xl text-4xl md:text-5xl font-mono font-bold tabular-nums tracking-tighter leading-none ${timeState.mode === 'live' ? 'text-white' : offsetInfo.color} drop-shadow-2xl`}>
-                {timeState.formattedTime}
+              <div className={`max-[374px]:text-3xl text-4xl md:text-[42px] font-mono font-medium tabular-nums tracking-tighter leading-none ${timeState.mode === 'live' ? 'text-white' : offsetInfo.color} drop-shadow-2xl`}>
+                {formattedTime}
               </div>
            </div>
            
-           <div className="text-xs text-zinc-500 font-medium tracking-wide mt-1 uppercase">
-              {timeState.formattedDate}
+           <div className="text-[11px] text-zinc-400 font-medium tracking-wide mt-1 uppercase">
+              {formattedDate}
            </div>
         </div>
         
@@ -598,8 +588,8 @@ const App: React.FC = () => {
              <button 
                onClick={() => setShowAbout(true)}
                className="hidden md:flex items-center justify-center p-1.5 text-zinc-400 hover:text-white bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 hover:border-zinc-600 rounded-md transition-all"
-               title="About & Changelog"
-               aria-label="About ChronoMap"
+               title={t('About & Changelog')}
+               aria-label={t('About ChronoMap')}
              >
                <Info className="w-3 h-3" />
              </button>
@@ -613,8 +603,8 @@ const App: React.FC = () => {
               </button>
              <Reminders />
              <button
-                onClick={() => setShowDiscordGen(true)}
-                className="hidden md:flex items-center justify-center gap-2 px-3 py-1.5 text-xs font-medium bg-blue-600 hover:bg-blue-500 text-white border border-blue-400/30 rounded-md transition-all group h-auto shadow-[0_0_15px_rgba(59,130,246,0.2)]"
+                onClick={() => setShowDiscordGen(true)} aria-label={t('Share Timestamp')}
+                className="hidden md:flex items-center justify-center gap-2 px-3 py-1.5 text-xs font-medium bg-slate-100 hover:bg-white text-black rounded-lg transition-colors group h-9"
               >
                 <Share2 className="w-3 h-3 transition-colors shrink-0" />
                 <span className="text-center leading-tight">{t('Share Timestamp')}</span>
@@ -627,14 +617,14 @@ const App: React.FC = () => {
       <main className="flex-1 relative overflow-hidden flex flex-col md:flex-row">
         
         {/* Mobile-only Search Header */}
-        <div className="md:hidden p-4 border-b border-zinc-800/50 bg-black/80 backdrop-blur-md z-20">
+        <div className="mobile-search md:hidden px-4 py-2 border-b border-zinc-800/50 bg-black/80 backdrop-blur-md z-20">
           <LocationSearch onSelectCity={handleCitySelect} />
         </div>
         
         {/* Main content wrapper */}
         <div className="flex-1 relative flex overflow-hidden">
           {/* Sidebar */}
-          <div className={`absolute md:relative z-10 h-full w-full md:w-80 flex flex-col pointer-events-none md:pointer-events-auto md:border-r border-zinc-800/50 md:bg-black/20 md:backdrop-blur-lg transition-transform duration-300 ease-in-out ${isMobileListOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}>
+          <div data-open={isMobileListOpen} className={`location-panel absolute md:relative z-10 h-full w-full md:w-72 lg:w-80 flex flex-col pointer-events-none md:pointer-events-auto md:border-r border-zinc-800/50 md:bg-black/20 md:backdrop-blur-lg transition-transform duration-300 ease-in-out ${isMobileListOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}>
             
             {/* Desktop-only Search Header */}
             <div className="hidden md:block relative z-50 p-4 border-b border-zinc-800/50 bg-black/80 backdrop-blur-md pointer-events-auto">
@@ -642,7 +632,7 @@ const App: React.FC = () => {
               
               <div className="flex items-center justify-between mt-3 px-1">
                 <span className="text-[10px] text-zinc-500 uppercase tracking-wider font-bold">
-                  {locations.length} {t('Locations')}
+                  {locations.length} {locations.length === 1 ? t('Location') : t('Locations')}
                 </span>
                 {locations.some(l => !l.isPinned) && (
                   <button 
@@ -657,11 +647,7 @@ const App: React.FC = () => {
 
             <div className="flex-1 p-4 overflow-y-auto space-y-3 custom-scrollbar pb-20 md:pb-4 bg-black/50 md:bg-transparent backdrop-blur-md md:backdrop-blur-none pointer-events-auto">
               {locations.length === 0 && (
-                <div className="mt-10 p-6 border border-dashed border-zinc-800 rounded-xl text-center bg-zinc-900/60 backdrop-blur-md pointer-events-auto">
-                    <MapPin className="w-8 h-8 text-zinc-700 mx-auto mb-3" />
-                    <h3 className="text-zinc-500 font-medium text-sm">{t('No Locations')}</h3>
-                    <p className="text-zinc-600 text-xs mt-1 max-w-[200px] mx-auto">{t('Search for a city or click on the map to compare times.')}</p>
-                </div>
+                <SuggestedCities minute={Math.floor(timeState.current.getTime() / 60000)} onSelect={handleCitySelect} />
               )}
 
               {locations.map(loc => (
@@ -692,14 +678,15 @@ const App: React.FC = () => {
                       </span>
                     </div>
                     
-                    <h2 className="font-medium text-zinc-300 truncate pr-4 text-sm" title={localizePlace(loc.name)}>{localizePlace(loc.name)}</h2>
+                    <h2 className="pr-14"><button className="block max-w-full truncate text-left font-medium text-zinc-200 hover:text-white text-sm" title={localizePlace(loc.name)}
+                      onClick={() => { setIsMobileListOpen(false); setCenterTarget([loc.lng, loc.lat]); }}>{localizePlace(loc.name)}</button></h2>
                     
                     <div className="flex items-end gap-2 mt-2">
                       <div className="text-2xl font-mono font-bold text-white tabular-nums leading-none">
                         {formatLocationTime(loc, timeState.current, 'HH:mm')}
                       </div>
                     </div>
-                    <div className="text-[10px] text-zinc-600 mt-1 font-medium uppercase tracking-wide">
+                    <div className="text-[10px] text-zinc-400 mt-1 font-medium uppercase tracking-wide">
                       {formatLocationTime(loc, timeState.current, isES ? 'd MMM yyyy' : 'MMM d, yyyy')}
                     </div>
                 </div>
@@ -707,8 +694,8 @@ const App: React.FC = () => {
             </div>
           </div>
 
-          <div className="absolute inset-0 md:relative flex-1 bg-[#050505] z-0">
-            <Suspense fallback={<div className="absolute inset-0 flex items-center justify-center text-zinc-600 text-xs font-mono tracking-wider">Loading map…</div>}>
+          <div className="map-frame absolute inset-0 md:relative flex-1 bg-black z-0">
+            <Suspense fallback={<div className="absolute inset-0 flex items-center justify-center text-zinc-600 text-xs font-mono tracking-wider">{isES ? 'Cargando mapa…' : 'Loading map…'}</div>}>
               <MapChart
                 currentTime={timeState.current}
                 onMapClick={handleMapClick}
@@ -733,7 +720,7 @@ const App: React.FC = () => {
           onInteractionEnd={() => setIsScrubbing(false)}
         />
 
-        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 items-center gap-4 p-4">
+        <div className="clock-controls max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-center gap-2 px-2 md:px-4 py-2">
           
           {/* Left: Time Stepping */}
           <div className="hidden md:flex items-center justify-start gap-3">
@@ -783,6 +770,7 @@ const App: React.FC = () => {
           {/* Center: Play/Pause, Calendar & Back to Present */}
           <div className="flex items-center justify-center gap-1 md:gap-3 bg-zinc-900/50 p-1.5 rounded-xl border border-zinc-800/50 shadow-lg w-fit mx-auto md:col-span-1">
              <button 
+                aria-label={isPaused ? t('Resume') : t('Pause')}
                 onClick={() => setIsPaused(!isPaused)}
                 className={`p-2.5 rounded-lg transition-all flex items-center gap-2 ${isPaused ? 'bg-amber-500/10 text-amber-500 ring-1 ring-amber-500/20' : 'bg-zinc-800 text-zinc-200 hover:bg-zinc-700'}`}
              >
@@ -798,21 +786,13 @@ const App: React.FC = () => {
                       <Calendar className="h-3 w-3 text-zinc-500" />
                     </div>
                     <input 
-                      type="datetime-local"
+                      type="datetime-local" aria-label={t('Set Date and Time')}
                       value={format(timeState.current, "yyyy-MM-dd'T'HH:mm")}
                       onChange={handleCustomDateChange}
-                      className="bg-transparent border-none text-[11px] tracking-tight md:text-xs md:tracking-normal text-zinc-300 focus:ring-0 pl-1 md:pl-8 py-1 w-[146px] md:w-[220px] font-mono cursor-pointer"
+                      className="bg-transparent border-none text-[11px] tracking-tight md:text-xs md:tracking-normal text-zinc-300 focus:ring-0 pl-1 md:pl-8 py-1 w-[201px] md:w-[212px] font-mono cursor-pointer"
                       style={{ colorScheme: 'dark' }}
                     />
                 </div>
-                <button 
-                  className="flex items-center justify-center w-9 h-9 md:w-auto md:h-auto md:p-1.5 rounded-md hover:bg-green-500/20 hover:text-green-500 text-zinc-600 transition-colors"
-                  title={t('Set Date and Time')}
-                  aria-label={t('Set Date and Time')}
-                  onClick={() => setIsPaused(true)}
-                >
-                  <Check className="w-3.5 h-3.5" />
-                </button>
              </div>
 
              <div className="hidden md:block h-6 w-[1px] bg-zinc-800"></div>
@@ -820,11 +800,12 @@ const App: React.FC = () => {
              <button 
                 onClick={resetToLive}
                 className={`p-2.5 rounded-lg transition-all flex items-center gap-2 ${
-                  timeState.mode === 'live' 
+                  timeState.mode === 'live' && !isPaused
                     ? 'text-zinc-600 cursor-default' 
                     : 'bg-blue-500/10 text-blue-400 hover:bg-blue-500/20 border border-blue-500/20 shadow-[0_0_10px_rgba(59,130,246,0.1)]'
                 }`}
-                disabled={timeState.mode === 'live'}
+                disabled={timeState.mode === 'live' && !isPaused}
+                aria-label={t('Back to Present')}
                 title={t('Back to Present')}
              >
                 <RotateCcw className={`w-4 h-4 ${timeState.mode !== 'live' ? 'animate-spin-slow' : ''}`} />

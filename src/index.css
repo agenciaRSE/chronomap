@@ -13,9 +13,134 @@ body {
   overscroll-behavior: none;
 }
 
-.dot-pattern {
-  background-image: radial-gradient(#27272a 1px, transparent 1px);
-  background-size: 24px 24px;
+
+/* The map owns a separate stacking context so the controls stay above the SVG. */
+.map-stage { isolation: isolate; }
+.star-field {
+  background-image:
+    radial-gradient(circle at 23px 42px, #b3c9f466 .65px, transparent 1px),
+    radial-gradient(circle at 96px 81px, #c0d8ff42 .6px, transparent 1px),
+    radial-gradient(circle at 72px 9px, #cbdeff33 .55px, transparent .9px);
+  background-size: 173px 139px, 209px 191px, 113px 107px;
+}
+.map-tools {
+  bottom: 1.25rem;
+  right: 1.25rem;
+  padding: 4px;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  background: #0c0f13e8;
+  border: 1px solid #ffffff24;
+  border-radius: 14px;
+}
+.map-tools button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  color: #d3dae5;
+}
+.map-tools button:hover, .map-tools button:focus-visible { background: #ffffff19; color: white; }
+.map-tools button:first-child { background: #e3edff; color: #0a1018; border-radius: 9px; }
+.map-tools button:first-child:hover { background: white; }
+.map-tools > div { background: #ffffff21; width: 24px; }
+@media (max-width: 767px) {
+  .map-tools {
+    flex-direction: row;
+    right: 50%;
+    transform: translateX(50%);
+    bottom: -52px;
+  }
+  .map-tools > div { width: 1px; height: 22px; margin: 0 4px; }
+  .map-stage { height: calc(100% - 62px); overflow: visible; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee, .animate-ping, header svg * { animation: none !important; }
+}
+
+html { scrollbar-gutter: stable; overflow: hidden; }
+.clock-app { --color-primary: #a6cafe; }
+.clock-app > header button { min-height: 36px; min-width: 36px; }
+.clock-app > header button svg { width: 15px; height: 15px; }
+.location-panel { background: linear-gradient(165deg, #0b0e13, #030405 75%); }
+.location-panel input { background: #101318; border-color: #292e36; }
+.location-panel input::placeholder { color: #949ca9; }
+.location-panel .group:focus-within > div { opacity: 1; }
+.clock-controls button { flex-shrink: 0; }
+.clock-controls input { height: 36px; }
+.clock-controls input::-webkit-calendar-picker-indicator { cursor: pointer; margin: 0; }
+@media (min-width: 768px) and (max-width: 1040px) {
+  .clock-controls > div:nth-child(2) button span { display: none; }
+  .clock-controls > div { gap: 4px; }
+  .clock-app header > div:first-child > div:last-child span { display: none; }
+}
+@media (max-width: 767px) {
+  .clock-app > header { padding-inline: 12px; }
+  .clock-app > header > div:first-child { gap: 2px; }
+  .clock-app > header > div:first-child > div:first-child { gap: 1px; }
+  .clock-app > header > div:first-child > div:first-child > div { width: 32px; }
+  .clock-controls > div:nth-child(2) { gap: 4px; }
+  .clock-controls input { width: min(202px, calc(100vw - 172px)); }
+  .clock-controls > div:nth-child(2) > div:nth-child(even) { display: none; }
+}
+@media (max-width: 359px) {
+  .clock-controls input { padding-left: 0; font-size: 11px; }
+  .clock-controls .group > div { display: none; }
+  .clock-controls > div:nth-child(2) button { padding: 8px; }
+  .clock-controls input { width: calc(100vw - 148px); }
+  .clock-app header > div:last-child > div:first-child svg { display: none; }
+}
+@media (max-height: 580px) {
+  .clock-app > header { height: 80px; }
+  .clock-app > header > div:nth-child(2) > div:nth-child(2) > div { font-size: 28px; }
+  .map-tools { flex-direction: row; bottom: 4px; right: 4px; padding: 2px; }
+  .map-tools > div { width: 1px; height: 20px; margin: 0 2px; }
+  .map-tools button { width: 34px; height: 34px; }
+  .map-stage { height: 100%; }
+  .clock-app footer > div:first-child { height: 45px; }
+}
+
+/* Fill the app without requesting browser fullscreen or losing the camera. */
+.clock-app:has(.map-stage[data-expanded="true"]) {
+  padding-top: 0;
+}
+.clock-app:has(.map-stage[data-expanded="true"]) :is(.titlebar-strip, header, footer, .location-panel, .mobile-search, .map-hint) {
+  display: none;
+}
+@media (display-mode: window-controls-overlay) {
+  .clock-app:has(.map-stage[data-expanded="true"]) { padding-top: env(titlebar-area-height, 0px); }
+}
+@media (max-width: 767px) {
+  .location-panel[data-open="false"], .location-panel[data-open="true"] + .map-frame { visibility: hidden; }
+}
+@media (min-width: 768px) and (max-width: 1023px) and (min-height: 581px) {
+  .map-stage:not([data-expanded="true"]) { height: calc(100% - 62px); overflow: visible; }
+  .map-stage:not([data-expanded="true"]) .map-tools {
+    flex-direction: row;
+    bottom: -52px;
+    right: 50%;
+    transform: translateX(50%);
+  }
+  .map-tools > div { width: 1px; height: 22px; margin: 0 4px; }
+  .map-hint { display: none; }
+}
+.map-stage[data-expanded="true"] .map-tools {
+  opacity: .48;
+  transition: opacity .2s;
+}
+.map-stage[data-expanded="true"] .map-tools:is(:hover, :focus-within) { opacity: 1; }
+.titlebar-strip .animate-marquee span:first-child { color: #b6bcc6; font-size: 12px; }
+
+@keyframes brandOrbit {
+  to { stroke-dashoffset: -100; }
+}
+.brand-orbit { animation: brandOrbit 4s linear infinite; }
+@media (min-width: 768px) and (max-width: 920px) {
+  .clock-app > header > div:last-child > div:last-child > button:last-child span { display: none; }
 }
 
 /* PWA window-controls-overlay support.

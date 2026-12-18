@@ -17,17 +17,18 @@ export const LocationSearch: React.FC<LocationSearchProps> = ({ onSelectCity }) 
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (query.length < 2) {
+    if (query.trim().length < 2) {
       setResults([]);
       return;
     }
 
-    const lowerQuery = fold(query);
+    const lowerQuery = fold(query.trim());
     const filtered = MAJOR_CITIES.filter(
       city => 
         fold(`${city.name} ${city.country} ${localizePlace(city.name)} ${localizePlace(city.country)}`).includes(lowerQuery)
     );
-    setResults(filtered);
+    const begins = (city: City) => fold(localizePlace(city.name)).startsWith(lowerQuery) || fold(city.name).startsWith(lowerQuery);
+    setResults(filtered.sort((a, b) => Number(begins(b)) - Number(begins(a))));
   }, [query]);
 
   useEffect(() => {
@@ -55,6 +56,14 @@ export const LocationSearch: React.FC<LocationSearchProps> = ({ onSelectCity }) 
         </div>
         <input
           type="text"
+          aria-label={t('Search for a city or country...')}
+          onKeyDown={e => {
+            if (e.key === 'Escape') setIsOpen(false);
+            if (e.key === 'Enter' && isOpen && results.length) {
+              handleSelect(results[0]);
+              e.currentTarget.blur();
+            }
+          }}
           className="block w-full pl-10 pr-3 py-2.5 border border-zinc-800 rounded-xl leading-5 bg-zinc-900/50 text-zinc-200 placeholder-zinc-500 focus:outline-none focus:bg-zinc-900 focus:ring-1 focus:ring-primary focus:border-primary sm:text-sm transition-all"
           placeholder={t('Search for a city or country...')}
           value={query}
@@ -95,9 +104,9 @@ export const LocationSearch: React.FC<LocationSearchProps> = ({ onSelectCity }) 
         </div>
       )}
       
-      {isOpen && query.length >= 2 && results.length === 0 && (
+      {isOpen && query.trim().length >= 2 && results.length === 0 && (
         <div className="absolute z-50 mt-1 w-full bg-zinc-900 border border-zinc-800 rounded-xl shadow-xl py-4 text-center text-sm text-zinc-500">
-          No locations found
+          {t('No locations found')}
         </div>
       )}
     </div>

@@ -105,6 +105,7 @@ export const NewsTicker: React.FC = React.memo(() => {
                   </span>
                   <a
                     href={safeUrl(item.url)}
+                    aria-label={item.title}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-zinc-600 hover:text-white transition-colors"
@@ -124,6 +125,7 @@ export const NewsTicker: React.FC = React.memo(() => {
                   </span>
                   <a
                     href={safeUrl(item.url)}
+                    aria-label={item.title}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-zinc-600 hover:text-white transition-colors"

@@ -1,14 +1,23 @@
 
 import React, { useEffect, useLayoutEffect, useRef, useState, useMemo } from 'react';
+import { drawGrid, drawOrbit } from '../src/lib/globeGrid';
 import * as d3 from 'd3';
 import * as topojson from 'topojson-client';
 import { MAJOR_CITIES } from '../constants';
 import { SavedLocation, MapClickEvent } from '../types';
-import { format, toZonedTime } from 'date-fns-tz';
+import { formatInTimeZone } from 'date-fns-tz';
 import tzlookup from 'tz-lookup';
-import { Plus, Minus, Maximize, Globe, Map as MapIcon, Play, Pause } from 'lucide-react';
+import { Plus, Minus, Maximize, Minimize, RotateCcw, Globe, Map as MapIcon, Play, Pause } from 'lucide-react';
 import { t } from '../src/lib/i18n';
 import { localizePlace } from '../src/lib/placeNames';
+
+const HOME: [number, number, number] = [90, -20, 0];
+const baseRadius = (width: number, height: number) => Math.min(width * .473, height * .47);
+
+function insideGlobe(projection: d3.GeoProjection, x: number, y: number) {
+  const [cx, cy] = projection.translate();
+  return Math.hypot(x - cx, y - cy) <= projection.scale();
+}
 
 // Shareable camera state: map type (globe vs 2D), globe rotation + zoom, and the
 // 2D pan/zoom transform.
@@ -41,9 +50,21 @@ export const MapChart: React.FC<MapChartProps> = ({ currentTime, onMapClick, loc
     currentTimeRef.current = currentTime;
   }, [currentTime]);
   
-  const [mapData, setMapData] = useState<{ features: any[], borders: any } | null>(null);
+  const [mapData, setMapData] = useState<{ features: any[], borders: any, coast: any } | null>(null);
+  const [mapError, setMapError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [dimensions, setDimensions] = useState({ width: 960, height: 500 });
   
+  const [expanded, setExpanded] = useState(false);
+  useEffect(() => {
+    if (!expanded) return;
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setExpanded(false);
+    };
+    document.addEventListener('keydown', escape);
+    return () => document.removeEventListener('keydown', escape);
+  }, [expanded]);
+
   const [isGlobe, setIsGlobe] = useState(() => initialView?.g ?? true);
   // Slow globe spin that keeps going while the user interacts. Off for shared links (exact camera),
   // reduced-motion users, and anyone who paused it before (remembered per browser).
@@ -56,6 +77,7 @@ export const MapChart: React.FC<MapChartProps> = ({ currentTime, onMapClick, loc
     return !on;
   });
   // The centering tween sets absolute rotations; spinning on top of it would make it jitter.
+  const orbitPhase = useRef(.1);
   const centeringRef = useRef(false);
   const [hoveredInfo, setHoveredInfo] = useState<{
     x: number;
@@ -68,7 +90,7 @@ export const MapChart: React.FC<MapChartProps> = ({ currentTime, onMapClick, loc
   } | null>(null);
   const [hoveredCountry, setHoveredCountry] = useState<string | null>(null);
   const [zoomLevel, setZoomLevel] = useState(1);
-  const [rotation, setRotation] = useState<[number, number, number]>(() => initialView?.r ?? [0, 0, 0]);
+  const [rotation, setRotation] = useState<[number, number, number]>(() => initialView?.r ?? HOME);
   const [globeZoom, setGlobeZoom] = useState(() => initialView?.z ?? 1);
   const [mapTransform, setMapTransform] = useState(() =>
     initialView ? d3.zoomIdentity.translate(initialView.t[0], initialView.t[1]).scale(initialView.t[2]) : d3.zoomIdentity
@@ -93,17 +115,23 @@ export const MapChart: React.FC<MapChartProps> = ({ currentTime, onMapClick, loc
   }, [isGlobe, rotation, globeZoom, mapTransform, onViewChange]);
 
   useEffect(() => {
-    if (!isGlobe || !autoRotate) return;
-    const DEG_PER_SEC = 4;
+    if (!isGlobe || !autoRotate || !mapData) return;
+    const DEG_PER_SEC = 2.0;
     let last = performance.now();
     let frame = requestAnimationFrame(function spin(now) {
+      // Limit idle work on high-refresh displays. Gestures still run at full rate.
+      if (now - last < 32) {
+        frame = requestAnimationFrame(spin);
+        return;
+      }
       const dt = Math.min(now - last, 100); // clamp so a backgrounded tab doesn't jump
       last = now;
+      orbitPhase.current = (orbitPhase.current + dt * Math.PI / 8000) % (2 * Math.PI);
       if (!centeringRef.current) setRotation(r => [r[0] + (DEG_PER_SEC * dt) / 1000, r[1], r[2]]);
       frame = requestAnimationFrame(spin);
     });
     return () => cancelAnimationFrame(frame);
-  }, [isGlobe, autoRotate]);
+  }, [isGlobe, autoRotate, mapData]);
 
   useEffect(() => {
     return () => {
@@ -114,18 +142,25 @@ export const MapChart: React.FC<MapChartProps> = ({ currentTime, onMapClick, loc
   }, []);
 
   useEffect(() => {
+    const controller = new AbortController();
     // Self-hosted (was jsdelivr) to drop the third-party runtime dependency.
-    fetch('/countries-110m.json')
+    fetch('/countries-110m.json', { signal: controller.signal })
       .then(response => {
         if (!response.ok) throw new Error(`Map data responded ${response.status}`);
         return response.json();
       })
       .then(data => {
         const features = (topojson.feature(data, data.objects.countries) as any).features;
-        const borders = topojson.mesh(data, data.objects.countries);
-        setMapData({ features, borders });
+        const borders = topojson.mesh(data, data.objects.countries, (a, b) => a !== b);
+        const coast = topojson.mesh(data, data.objects.countries, (a, b) => a === b);
+        setMapData({ features, borders, coast });
       })
-      .catch(err => console.error('Failed to load map data', err));
+      .catch(err => {
+        if (!controller.signal.aborted) {
+          console.error('Failed to load map data', err);
+          setMapError(true);
+        }
+      });
 
     const handleResize = () => {
       if (containerRef.current) {
@@ -134,17 +169,21 @@ export const MapChart: React.FC<MapChartProps> = ({ currentTime, onMapClick, loc
       }
     };
 
-    window.addEventListener('resize', handleResize);
+    const observer = new ResizeObserver(handleResize);
+    if (containerRef.current) observer.observe(containerRef.current);
     handleResize();
 
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
+    return () => {
+      controller.abort();
+      observer.disconnect();
+    };
+  }, [attempt]);
 
   const projection = useMemo(() => {
     const { width, height } = dimensions;
     
     if (isGlobe) {
-      const baseScale = Math.min(width, height) / 2.2;
+      const baseScale = baseRadius(width, height);
       return d3.geoOrthographic()
         .scale(baseScale * globeZoom)
         .translate([width / 2, height / 2])
@@ -171,60 +210,58 @@ export const MapChart: React.FC<MapChartProps> = ({ currentTime, onMapClick, loc
     const { width, height } = dimensions;
     const canvasPath = d3.geoPath(projection, context);
 
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.round(width * dpr), h = Math.round(height * dpr);
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+    context.setTransform(dpr, 0, 0, dpr, 0, 0);
     context.clearRect(0, 0, width, height);
-
-    // Draw Sphere
+    const [x, y] = projection.translate();
+    const radius = projection.scale();
+    const surface = context.createRadialGradient(x, y, 0, x, y, radius);
+    surface.addColorStop(0, '#020407');
+    surface.addColorStop(.8, '#070b11');
+    surface.addColorStop(.97, '#0f1723');
+    surface.addColorStop(1, '#1e293a');
     context.beginPath();
-    canvasPath({ type: "Sphere" });
-    context.fillStyle = "#050505";
+    context.arc(x, y, radius, 0, 2 * Math.PI);
+    context.fillStyle = surface;
     context.fill();
-    context.strokeStyle = "#27272a";
-    context.lineWidth = 1.5;
+    context.strokeStyle = 'rgba(190,210,239,.58)';
+    context.lineWidth = .85;
     context.stroke();
 
-    // Draw Graticule
-    context.beginPath();
-    canvasPath(d3.geoGraticule10());
-    context.strokeStyle = "#27272a";
-    context.lineWidth = 0.5;
-    context.globalAlpha = 0.3;
-    context.stroke();
-    context.globalAlpha = 1.0;
-
-    // Draw Countries
-    context.beginPath();
-    mapData.features.forEach(feature => {
-      if (hoveredCountry !== feature.properties?.name) {
-        canvasPath(feature);
-      }
-    });
-    context.fillStyle = "#09090b"; // Match 2D land fill (was rgba(39,39,42,0.4) — too opaque)
-    context.fill();
-
-    // Draw hovered country with highlight
+    drawGrid(context, projection);
     if (hoveredCountry) {
       const feature = mapData.features.find(f => f.properties?.name === hoveredCountry);
       if (feature) {
         context.beginPath();
         canvasPath(feature);
-        context.fillStyle = "rgba(255, 255, 255, 0.15)"; // Transparent white highlight
+        context.fillStyle = 'rgba(166,207,255,.16)';
         context.fill();
-        context.strokeStyle = "rgba(255, 255, 255, 0.4)";
+        context.strokeStyle = '#b7d7ff';
         context.lineWidth = 1;
         context.stroke();
       }
     }
-    
-    // Draw Borders
+
     context.beginPath();
     canvasPath(mapData.borders);
-    context.strokeStyle = "#3f3f46"; // Match 2D country stroke (was #a1a1aa @0.5)
-    context.lineWidth = 0.8;
+    context.strokeStyle = 'rgba(170,192,226,.36)';
+    context.lineWidth = .65;
     context.stroke();
+    context.beginPath();
+    canvasPath(mapData.coast);
+    context.strokeStyle = 'rgba(223,234,255,.92)';
+    context.lineWidth = .95;
+    context.stroke();
+    if (globeZoom <= 1.4) drawOrbit(context, projection, orbitPhase.current);
 
-  }, [isGlobe, projection, mapData, dimensions, hoveredCountry]);
+  }, [isGlobe, projection, mapData, dimensions, hoveredCountry, globeZoom]);
 
-  const graticule = useMemo(() => d3.geoGraticule10(), []);
+
 
   // --- Centering Animation ---
   useEffect(() => {
@@ -234,7 +271,7 @@ export const MapChart: React.FC<MapChartProps> = ({ currentTime, onMapClick, loc
     const svg = d3.select(svgRef.current);
     const zoom = zoomBehaviorRef.current;
 
-    svg.interrupt("centering");
+    svg.interrupt("centering").interrupt("resetting");
     if (inertiaRef.current) {
         cancelAnimationFrame(inertiaRef.current);
         inertiaRef.current = null;
@@ -248,7 +285,7 @@ export const MapChart: React.FC<MapChartProps> = ({ currentTime, onMapClick, loc
     zoom.transform(svg, currentTransform);
 
     svg.transition("centering")
-        .duration(1000)
+        .duration(window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1000)
         .ease(d3.easeCubicOut)
         .tween('rotate', () => t => {
             const [l, a] = interpolator(t);
@@ -281,10 +318,17 @@ export const MapChart: React.FC<MapChartProps> = ({ currentTime, onMapClick, loc
   }, [centerTarget, onCenterComplete, isGlobe, projection]);
 
 
+  // Narrow the hit test before checking spherical polygons on every spin tick.
+  const countries = useMemo(() => mapData?.features.map(feature => ({
+    feature, bounds: d3.geoBounds(feature),
+  })), [mapData]);
+
   const findCountryAt = (lng: number, lat: number) => {
-    if (!mapData) return undefined;
-    const country = mapData.features.find(f => d3.geoContains(f, [lng, lat]));
-    return country?.properties?.name;
+    const country = countries?.find(({ feature, bounds: [[west, south], [east, north]] }) =>
+      lat >= south && lat <= north &&
+      (west <= east ? lng >= west && lng <= east : lng >= west || lng <= east) &&
+      d3.geoContains(feature, [lng, lat]));
+    return country?.feature.properties?.name;
   };
 
   const shortenName = (name: string) => {
@@ -322,11 +366,10 @@ export const MapChart: React.FC<MapChartProps> = ({ currentTime, onMapClick, loc
       } catch (e) {
         const offset = lng / 15;
         const shifted = new Date(time.getTime() + (offset * 3600 * 1000));
-        return format(shifted, 'HH:mm', { timeZone: 'UTC' });
+        return formatInTimeZone(shifted, 'UTC', 'HH:mm');
       }
     }
-    const date = toZonedTime(time, tz);
-    return format(date, 'HH:mm');
+    return formatInTimeZone(time, tz, 'HH:mm');
   }, []);
 
   // Update hovered info time when currentTime changes
@@ -343,10 +386,7 @@ export const MapChart: React.FC<MapChartProps> = ({ currentTime, onMapClick, loc
   const globePointerRef = useRef<{ x: number; y: number; clientX: number; clientY: number } | null>(null);
 
   const hoverGlobeAt = (proj: d3.GeoProjection, p: { x: number; y: number; clientX: number; clientY: number }) => {
-    // orthographic invert clamps off-disc points to the horizon, so reject them first
-    const [cx, cy] = proj.translate();
-    const offGlobe = Math.hypot(p.x - cx, p.y - cy) > proj.scale();
-    const coords = offGlobe ? null : proj.invert?.([p.x, p.y]);
+    const coords = insideGlobe(proj, p.x, p.y) && proj.invert?.([p.x, p.y]);
     if (coords) {
       const [lng, lat] = coords;
       if (isFinite(lng) && isFinite(lat)) {
@@ -384,10 +424,13 @@ export const MapChart: React.FC<MapChartProps> = ({ currentTime, onMapClick, loc
     // which on phones fires mid-animation when the keyboard or URL bar moves.
     if (behaviorModeRef.current !== isGlobe) {
       behaviorModeRef.current = isGlobe;
-      svg.interrupt("centering");
+      svg.interrupt("centering").interrupt("resetting");
     }
     svg.on(".zoom", null);
-    svg.on(".drag", null);
+    svg.on(".drag", null).on(".globe", null);
+    globePointerRef.current = null;
+    setHoveredInfo(null);
+    setHoveredCountry(null);
     
     if (inertiaRef.current) {
       cancelAnimationFrame(inertiaRef.current);
@@ -399,7 +442,7 @@ export const MapChart: React.FC<MapChartProps> = ({ currentTime, onMapClick, loc
       let totalMovement = 0;
       let pinched = false; // a second finger turned this touch into a pinch: no click or inertia on release
       const { width, height } = dimensions;
-      const baseScale = Math.min(width, height) / 2.2;
+      const baseScale = baseRadius(width, height);
 
       const drag = d3.drag<SVGSVGElement, unknown>()
         .filter((event) => {
@@ -408,7 +451,7 @@ export const MapChart: React.FC<MapChartProps> = ({ currentTime, onMapClick, loc
            return !event.button; 
         })
         .on("start", (event) => {
-          svg.interrupt("centering");
+          svg.interrupt("centering").interrupt("resetting");
           if (inertiaRef.current) {
             cancelAnimationFrame(inertiaRef.current);
             inertiaRef.current = null;
@@ -503,7 +546,7 @@ export const MapChart: React.FC<MapChartProps> = ({ currentTime, onMapClick, loc
         // sourceEvent is null for programmatic zooms: only a user gesture cancels centering.
         .on("start", (event) => {
           if (!event.sourceEvent) return;
-          svg.interrupt("centering");
+          svg.interrupt("centering").interrupt("resetting");
           if (event.sourceEvent.touches) pinched = true;
         })
         .on("zoom", (event) => {
@@ -518,7 +561,7 @@ export const MapChart: React.FC<MapChartProps> = ({ currentTime, onMapClick, loc
       svg.call(zoom.transform, d3.zoomIdentity.scale(globeZoomRef.current));
       zoomBehaviorRef.current = zoom;
 
-      svg.on("mousemove", (event) => {
+      svg.on("mousemove.globe", (event) => {
         const [x, y] = d3.pointer(event);
         globePointerRef.current = { x, y, clientX: event.clientX, clientY: event.clientY };
         const tempProjection = d3.geoOrthographic()
@@ -527,7 +570,7 @@ export const MapChart: React.FC<MapChartProps> = ({ currentTime, onMapClick, loc
           .rotate(rotationRef.current)
           .clipAngle(90);
         hoverGlobeAt(tempProjection, globePointerRef.current);
-      }).on("mouseleave", () => {
+      }).on("mouseleave.globe", () => {
         globePointerRef.current = null;
         setHoveredInfo(null);
         setHoveredCountry(null);
@@ -542,7 +585,7 @@ export const MapChart: React.FC<MapChartProps> = ({ currentTime, onMapClick, loc
       const zoom = d3.zoom<SVGSVGElement, unknown>()
         .scaleExtent([1, 12])
         .translateExtent([[-100, -100], [dimensions.width + 100, dimensions.height + 100]])
-        .on("start", (event) => { if (event.sourceEvent) svg.interrupt("centering"); })
+        .on("start", (event) => { if (event.sourceEvent) svg.interrupt("centering").interrupt("resetting"); })
         .on("zoom", handle2DZoom);
 
       zoomBehaviorRef.current = zoom;
@@ -553,35 +596,16 @@ export const MapChart: React.FC<MapChartProps> = ({ currentTime, onMapClick, loc
 
   }, [isGlobe, dimensions, onMapClick, mapData]);
   
-  useEffect(() => {
-    if (isGlobe || !mapGroupRef.current) return;
-    d3.select(mapGroupRef.current)
-      .selectAll("path.country")
-      .attr("stroke-width", 0.5 / zoomLevel);
-  }, [zoomLevel, isGlobe]);
-
   useLayoutEffect(() => {
-    if (!mapData || !mapGroupRef.current) return;
+    if (isGlobe || !mapData || !mapGroupRef.current) return;
 
     const group = d3.select(mapGroupRef.current);
     const staticGroup = group.select<SVGGElement>(".static-map-layer");
     if (staticGroup.empty()) return;
 
-    // If globe mode, clear the SVG static layer as we use Canvas
-    if (isGlobe) {
-      staticGroup.selectAll("*").remove();
-      return;
-    }
-    
-    const sphereData: any[] = []; // No sphere in 2D
-    staticGroup.selectAll("path.sphere").data(sphereData).join("path").attr("class", "sphere").attr("d", pathGenerator as any).attr("fill", "#050505").attr("stroke", "#27272a").attr("stroke-width", 1.5);
-
-    const graticuleData: any[] = []; // No graticule in 2D
-    staticGroup.selectAll("path.graticule").data(graticuleData).join("path").attr("class", "graticule").attr("d", pathGenerator as any).attr("fill", "none").attr("stroke", "#27272a").attr("stroke-width", 0.5).attr("stroke-opacity", 0.3);
-
     const fill = "#09090b"; 
     const hoverFill = "#18181b";
-    const stroke = "#3f3f46"; 
+    const stroke = "#738096";
 
     staticGroup.selectAll("path.country")
       .data(mapData.features)
@@ -628,13 +652,9 @@ export const MapChart: React.FC<MapChartProps> = ({ currentTime, onMapClick, loc
         setHoveredInfo(null);
       });
       
-    d3.select(mapGroupRef.current).selectAll("path.country").attr("stroke-width", 0.5 / zoomLevel);
+    d3.select(mapGroupRef.current).selectAll("path.country").attr("vector-effect", "non-scaling-stroke").attr("stroke-width", 0.75);
 
-    const borderData: any[] = []; // No extra borders in 2D
-    staticGroup.selectAll("path.borders").data(borderData).join("path").attr("class", "borders").attr("d", pathGenerator as any).attr("fill", "none").attr("stroke", "#a1a1aa").attr("stroke-width", 0.8).style("pointer-events", "none");
-
-  }, [mapData, pathGenerator, projection, onMapClick, isGlobe, graticule, zoomLevel]);
-
+  }, [mapData, pathGenerator, projection, onMapClick, isGlobe]);
 
   // --- Control Handlers ---
   const handleZoomIn = () => {
@@ -662,9 +682,15 @@ export const MapChart: React.FC<MapChartProps> = ({ currentTime, onMapClick, loc
         cancelAnimationFrame(inertiaRef.current);
         inertiaRef.current = null;
       }
-      const interpolator = d3.interpolate(rotationRef.current, [0, 0, 0]);
-      svg.transition("resetting").duration(750).ease(d3.easeCubicOut).tween('rotate', () => t => setRotation(interpolator(t) as [number, number, number]));
-      svg.transition("resetting").duration(750).ease(d3.easeCubicOut).call(transition => zoom.transform(transition, d3.zoomIdentity));
+      const [lon, lat, roll] = rotationRef.current;
+      const delta = (lon - HOME[0]) % 360;
+      const start = HOME[0] + (delta > 180 ? delta - 360 : delta < -180 ? delta + 360 : delta);
+      const interpolate = d3.interpolate([start, lat, roll], HOME);
+      svg.transition("resetting").duration(750).ease(d3.easeCubicOut)
+        .call(transition => zoom.transform(transition, d3.zoomIdentity))
+        .tween('rotate', () => t => setRotation([...interpolate(t)] as [number, number, number]))
+        .on('start', () => { centeringRef.current = true; })
+        .on('end interrupt cancel', () => { centeringRef.current = false; });
     } else {
       setMapTransform(d3.zoomIdentity);
       svg.transition().duration(500).call(transition => zoom.transform(transition, d3.zoomIdentity));
@@ -672,44 +698,40 @@ export const MapChart: React.FC<MapChartProps> = ({ currentTime, onMapClick, loc
   };
 
   const getTimeString = (loc: SavedLocation) => {
-    let date;
-    if (loc.timezone) {
-      date = toZonedTime(currentTime, loc.timezone);
-    } else {
-       const shifted = new Date(currentTime.getTime() + (loc.lngOffset * 3600 * 1000));
-       return format(shifted, 'HH:mm', { timeZone: 'UTC' });
-    }
-    return format(date, 'HH:mm');
+    if (loc.timezone) return formatInTimeZone(currentTime, loc.timezone, 'HH:mm');
+    const shifted = new Date(currentTime.getTime() + loc.lngOffset * 3600000);
+    return formatInTimeZone(shifted, 'UTC', 'HH:mm');
   };
 
+  const markerTimes = useMemo(() => locations.map(getTimeString), [locations, currentTime]);
   const markerScale = isGlobe ? 1 : 1 / zoomLevel; 
   const textScale = isGlobe ? 1 : 1 / zoomLevel;
 
   // Helper to check if a coordinate is on the visible hemisphere of the globe
-  const isPointVisible = (lng: number, lat: number) => {
-    if (!isGlobe) return true;
-    // The center of the visible hemisphere in geoOrthographic is [-rotation[0], -rotation[1]]
-    const center: [number, number] = [-rotation[0], -rotation[1]];
-    const distance = d3.geoDistance([lng, lat], center);
-    return distance < Math.PI / 2;
-  };
+  const center: [number, number] = [-rotation[0], -rotation[1]];
+  const isPointVisible = (lng: number, lat: number) =>
+    !isGlobe || d3.geoDistance([lng, lat], center) < Math.PI / 2;
 
   return (
-    <div ref={containerRef} className="w-full h-full md:min-h-[400px] relative overflow-hidden bg-black shadow-inner">
-      <div className="absolute inset-0 pointer-events-none dot-pattern opacity-20" />
+    <div ref={containerRef} data-expanded={expanded} className="map-stage w-full h-full relative overflow-hidden bg-black shadow-inner">
+      <div className="star-field absolute inset-0 pointer-events-none" />
+      {mapError && (
+        <button className="absolute top-3 left-1/2 -translate-x-1/2 z-20 rounded-lg bg-zinc-800 px-4 py-3 text-sm"
+          onClick={() => { setMapError(false); setAttempt(n => n + 1); }}>
+          {t('Map unavailable. Retry')}
+        </button>
+      )}
       
       {isGlobe && (
         <canvas 
           ref={canvasRef} 
-          width={dimensions.width} 
-          height={dimensions.height} 
-          className="absolute inset-0 pointer-events-none"
+          className="absolute inset-0 w-full h-full pointer-events-none"
         />
       )}
 
       <svg ref={svgRef} width="100%" height="100%" className={`relative z-10 touch-none ${isGlobe ? 'cursor-crosshair' : 'cursor-move'}`}>
          <g ref={mapGroupRef} transform={isGlobe ? undefined : mapTransform.toString()}>
-            <g className="static-map-layer" />
+            {!isGlobe && <g className="static-map-layer" />}
             <g className="markers-layer">
                 {MAJOR_CITIES.map(city => {
                   if (!isPointVisible(city.lng, city.lat)) return null;
@@ -720,8 +742,8 @@ export const MapChart: React.FC<MapChartProps> = ({ currentTime, onMapClick, loc
                         key={`${city.name}-${city.country}`}
                         cx={pos[0]}
                         cy={pos[1]}
-                        r={(isGlobe ? 2.5 : 2) * markerScale}
-                        className={`fill-zinc-700 hover:fill-blue-500 transition-colors cursor-pointer`}
+                        r={(isGlobe ? 1.65 : 2) * markerScale}
+                        className={`fill-slate-300/75 stroke-black/50 stroke-[0.5] hover:fill-white transition-colors cursor-pointer`}
                         onMouseMove={(e) => {
                           e.stopPropagation();
                           const time = getTimeAt(city.lat, city.lng, city.timezone);
@@ -743,11 +765,11 @@ export const MapChart: React.FC<MapChartProps> = ({ currentTime, onMapClick, loc
                     />
                   )
                 })}
-                {locations.map(loc => {
+                {locations.map((loc, index) => {
                   if (!isPointVisible(loc.lng, loc.lat)) return null;
                   const pos = projection([loc.lng, loc.lat]);
                   if (!pos) return null;
-                  const timeStr = getTimeString(loc);
+                  const timeStr = markerTimes[index];
                   const label = localizePlace(shortenName(loc.name.split(',')[0]));
                   const boxW = Math.max(70, label.length * 5.4 + 14); // 8px uppercase: room for long names
                   return (
@@ -769,17 +791,10 @@ export const MapChart: React.FC<MapChartProps> = ({ currentTime, onMapClick, loc
          </g>
       </svg>
       
-      <div className="absolute bottom-4 md:bottom-6 right-4 md:right-6 flex flex-col gap-2 z-40">
+      <div className="map-tools absolute z-40 flex">
         <button 
           onClick={() => {
-            const nextIsGlobe = !isGlobe;
-            setIsGlobe(nextIsGlobe);
-            if (nextIsGlobe) {
-              handleResetView();
-            } else {
-              setZoomLevel(1);
-              setMapTransform(d3.zoomIdentity);
-            }
+            setIsGlobe(!isGlobe);
           }}
           className={`p-2 rounded-lg border transition-all shadow-lg ${isGlobe ? 'bg-blue-500 text-white border-blue-400' : 'bg-zinc-900/80 text-zinc-200 border-zinc-800 hover:bg-zinc-800'}`}
           title={isGlobe ? t("Switch to 2D Map") : t("Switch to 3D Globe")}
@@ -803,25 +818,30 @@ export const MapChart: React.FC<MapChartProps> = ({ currentTime, onMapClick, loc
         <div className="h-[1px] w-full bg-zinc-800 my-1" />
         <button onClick={handleZoomIn} className="p-2 rounded-lg border border-zinc-800 shadow-lg transition-all bg-zinc-900/80 text-zinc-200 hover:bg-zinc-800 hover:text-white" title={t('Zoom In')} aria-label={t('Zoom In')}><Plus className="w-4 h-4" /></button>
         <button onClick={handleZoomOut} className="p-2 rounded-lg border border-zinc-800 shadow-lg transition-all bg-zinc-900/80 text-zinc-200 hover:bg-zinc-800 hover:text-white" title={t('Zoom Out')} aria-label={t('Zoom Out')}><Minus className="w-4 h-4" /></button>
-        <button onClick={handleResetView} className="p-2 bg-zinc-900/80 backdrop-blur text-zinc-200 rounded-lg border border-zinc-800 hover:bg-zinc-800 hover:text-white transition-all shadow-lg" title={t('Reset View')} aria-label={t('Reset View')}><Maximize className="w-4 h-4" /></button>
+        <button onClick={handleResetView} className="p-2 bg-zinc-900/80 backdrop-blur text-zinc-200 rounded-lg border border-zinc-800 hover:bg-zinc-800 hover:text-white transition-all shadow-lg" title={t('Reset View')} aria-label={t('Reset View')}><RotateCcw className="w-4 h-4" /></button>
+        <button onClick={() => setExpanded(value => !value)}
+          title={expanded ? t('Exit map view') : t('Expand map')}
+          aria-label={expanded ? t('Exit map view') : t('Expand map')}>
+          {expanded ? <Minimize size={16} /> : <Maximize size={16} />}
+        </button>
       </div>
 
-      <div className="absolute bottom-4 left-4 pointer-events-none hidden md:block">
-        <h2 className="text-zinc-500 text-xs uppercase tracking-widest font-bold">{isGlobe ? t('3D Globe View') : t('Multi-Point View')}</h2>
-        <p className="text-zinc-700 text-[10px]">{isGlobe ? t('Scroll to zoom • Drag to rotate') : t('Scroll to zoom • Drag to pan')}</p>
+      <div className="map-hint absolute bottom-4 left-4 pointer-events-none hidden md:block">
+        <h2 className="text-slate-300 text-[10px] uppercase tracking-[.18em] font-mono">{isGlobe ? t('3D Globe View') : t('Multi-Point View')}</h2>
+        <p className="text-zinc-400 mt-1 text-[11px]">{isGlobe ? t('Scroll to zoom • Drag to rotate') : t('Scroll to zoom • Drag to pan')}</p>
       </div>
 
       {hoveredInfo && (
         <div 
           className="fixed pointer-events-none z-[100] bg-black/90 border border-zinc-700 rounded-lg px-3 py-2 shadow-2xl backdrop-blur-sm flex flex-col gap-0.5 min-w-[140px]"
           style={{ 
-            left: hoveredInfo.x + 15, 
-            top: hoveredInfo.y + 15,
+            left: Math.max(8, Math.min(hoveredInfo.x + 15, window.innerWidth - 214)),
+            top: Math.min(hoveredInfo.y + 15, window.innerHeight - 80), maxWidth: 206,
             transform: 'translate(0, 0)' 
           }}
         >
           <div className="flex items-center justify-between gap-4">
-            <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">Local Time</span>
+            <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">{t('Local Time')}</span>
             <span className="text-[10px] font-mono font-bold text-blue-400 bg-blue-500/10 px-1.5 py-0.5 rounded">
               {hoveredInfo.time}
             </span>

@@ -1,6 +1,6 @@
 
 import React, { useRef, useEffect, useState, useCallback } from 'react';
-import { addMinutes, differenceInMinutes, startOfHour, getMinutes, getHours } from 'date-fns';
+import { addMinutes, startOfHour, getHours } from 'date-fns';
 import { isES } from '../src/lib/i18n';
 
 interface TimeScrubberProps {
@@ -38,9 +38,11 @@ export const TimeScrubber: React.FC<TimeScrubberProps> = ({
     
     // Handle High DPI
     const dpr = window.devicePixelRatio || 1;
-    canvas.width = width * dpr;
-    canvas.height = height * dpr;
-    ctx.scale(dpr, dpr);
+    if (canvas.width !== Math.round(width * dpr) || canvas.height !== Math.round(height * dpr)) {
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     canvas.style.width = `${width}px`;
     canvas.style.height = `${height}px`;
 
@@ -59,7 +61,7 @@ export const TimeScrubber: React.FC<TimeScrubberProps> = ({
     // Shift backwards
     const baseTime = addMinutes(startHourDate, -hoursToDraw * 60);
     
-    ctx.font = "10px 'JetBrains Mono', monospace";
+    ctx.font = "10px 'JetBrains Mono Variable', monospace";
     ctx.textAlign = "center";
     ctx.textBaseline = "top";
 
@@ -68,11 +70,11 @@ export const TimeScrubber: React.FC<TimeScrubberProps> = ({
       
       // Calculate position relative to center
       // If loopDate > time, it should be to the right
-      const diffMinutes = differenceInMinutes(loopDate, time);
+      const diffMinutes = (loopDate.getTime() - timeMs) / 60000;
       const x = centerX + (diffMinutes * PIXELS_PER_MINUTE);
 
       // Draw Hour Tick (Tall)
-      ctx.fillStyle = "#52525b"; // zinc-600
+      ctx.fillStyle = "#667384";
       ctx.fillRect(x - 1, height - 25, 2, 15);
 
       // Draw Hour Label
@@ -92,7 +94,7 @@ export const TimeScrubber: React.FC<TimeScrubberProps> = ({
     }
 
     // Draw Center Indicator
-    ctx.fillStyle = "#3b82f6"; // Primary Blue
+    ctx.fillStyle = "#b7d5ff";
     // Triangle at bottom
     ctx.beginPath();
     ctx.moveTo(centerX, height - 10);
@@ -101,7 +103,7 @@ export const TimeScrubber: React.FC<TimeScrubberProps> = ({
     ctx.fill();
     
     // Vertical Line
-    ctx.fillStyle = "#3b82f6";
+    ctx.fillStyle = "#b7d5ff";
     ctx.fillRect(centerX - 1, 10, 2, height - 10);
 
   }, [time]);
@@ -155,11 +157,11 @@ export const TimeScrubber: React.FC<TimeScrubberProps> = ({
   return (
     <div 
       ref={containerRef}
-      className="relative w-full h-16 bg-black/20 border-t border-zinc-800 select-none overflow-hidden cursor-grab touch-none"
+      className="relative w-full h-14 bg-black/20 border-t border-zinc-800 select-none overflow-hidden cursor-grab touch-none"
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
-      // Removed onPointerLeave to allow dragging outside
+      onPointerCancel={handlePointerUp}
     >
        <canvas ref={canvasRef} className="absolute inset-0 block" />
        

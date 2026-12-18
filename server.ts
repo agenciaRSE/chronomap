@@ -1,4 +1,5 @@
 import express from "express";
+import { createServer } from "node:http";
 import { createServer as createViteServer } from "vite";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -9,7 +10,8 @@ const __dirname = path.dirname(__filename);
 
 async function startServer() {
   const app = express();
-  const PORT = 3000;
+  const server = createServer(app);
+  const PORT = Number(process.env.PORT || 3000);
 
   // Security headers (mirrors vercel.json for local / self-hosted parity).
   // Dev needs 'unsafe-inline' (react-refresh preamble) and ws: (HMR); prod CSP stays strict.
@@ -58,7 +60,7 @@ async function startServer() {
   // Vite middleware for development
   if (process.env.NODE_ENV !== "production") {
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: { middlewareMode: true, hmr: { server } },
       appType: "spa",
     });
     app.use(vite.middlewares);
@@ -74,7 +76,7 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, "0.0.0.0", () => {
+  server.listen(PORT, "0.0.0.0", () => {
     console.log(`Server running on http://localhost:${PORT}`);
   });
 }
