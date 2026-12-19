@@ -141,6 +141,7 @@ const ES: Record<string, string> = {
   'Add a city': 'Añadir una ciudad',
   'Suggested cities': 'Ciudades sugeridas',
   'Paused': 'En pausa',
+  'Custom time': 'Hora elegida',
   'Zoom In': 'Acercar',
   'Zoom Out': 'Alejar',
   'Reset View': 'Restablecer vista',
@@ -201,7 +202,7 @@ const ES: Record<string, string> = {
   'Close': 'Cerrar',
   'Generate a dynamic timestamp for': 'Genera un timestamp dinámico para',
   'Previews show how it will look in Discord.': 'Las vistas previas muestran cómo se verá en Discord.',
-  // About modal chrome (changelog entries stay English)
+  // About modal
   'Community & Support': 'Comunidad y soporte',
   'Report a Bug': 'Reportar un error',
   'Found an issue? Let us know.': '¿Encontraste un problema? Cuéntanoslo.',

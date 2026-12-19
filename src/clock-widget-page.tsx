@@ -1,8 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { SnippetBuilder, cityForTz, tzLabel } from './lib/embed-widget';
-import './lib/analytics';
-import './page.css';
+import './page';
 
 // Interactive preview + snippet builder for the /clock-widget landing page.
 // Defaults to the visitor's own time zone.

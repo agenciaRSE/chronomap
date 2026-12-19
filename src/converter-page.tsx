@@ -5,8 +5,7 @@ import { CityPicker, cityByTz, type Endpoint } from './lib/city-picker';
 import { PLACES } from './lib/places';
 import { dayDelta, hm24, offsetMin, utcLabel, wallToUtc, ymdInTz } from './lib/tz';
 import { isES, t } from './lib/i18n';
-import './lib/analytics';
-import './page.css';
+import './page';
 
 // Time zone converter for /time-zone-converter. State lives in the URL
 // (?from=&to=&t=&d=) so a result can be shared and old comparator pages can
@@ -74,8 +73,8 @@ const Converter: React.FC = () => {
     setTimeout(() => setCopied(false), 1500);
   };
 
-  const field = 'w-full bg-zinc-800/60 text-zinc-100 border border-white/10 rounded-lg px-3 py-2.5 text-sm font-mono focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition-all';
-  const label = 'block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 mb-1.5';
+  const field = 'cm-field w-full px-3 py-2.5 text-sm font-mono';
+  const label = 'cm-label block mb-1.5';
 
   return (
     <div className="glass-panel rounded-2xl p-5 sm:p-6 glow-line">
@@ -85,7 +84,7 @@ const Converter: React.FC = () => {
           onClick={swap}
           aria-label={t('Swap time zones')}
           title={t('Swap time zones')}
-          className="justify-self-center flex items-center justify-center w-11 h-11 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-300 transition-all"
+          className="cm-button justify-self-center size-11 max-sm:rotate-90"
         >
           <ArrowLeftRight className="w-4 h-4" />
         </button>
@@ -95,15 +94,15 @@ const Converter: React.FC = () => {
       <div className="grid grid-cols-2 gap-3 mt-3">
         <label>
           <span className={label}>{t('Time')}</span>
-          <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className={field} style={{ colorScheme: 'dark' }} />
+          <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className={field} />
         </label>
         <label>
           <span className={label}>{t('Date')}</span>
-          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={field} style={{ colorScheme: 'dark' }} />
+          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={field} />
         </label>
       </div>
 
-      <div className="mt-5 rounded-xl bg-blue-500/10 border border-blue-500/20 p-5 text-center" aria-live="polite">
+      <div className="clock-result mt-5 p-5 text-center" aria-live="polite">
         <p className="text-sm text-zinc-400">
           {timeIn(instant, from.tz)} {from.name} <span className="text-zinc-500">({utcLabel(offsetMin(instant, from.tz))})</span> =
         </p>
@@ -117,7 +116,7 @@ const Converter: React.FC = () => {
       <div className="flex justify-center mt-3">
         <button
           onClick={copy}
-          className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-white/5 hover:bg-white/10 text-zinc-200 rounded-lg border border-white/10 transition-all"
+          className="cm-button text-xs"
         >
           {copied ? <Check className="w-3.5 h-3.5 text-green-500" /> : <Link2 className="w-3.5 h-3.5" />}
           {copied ? t('Link copied') : t('Copy link to this conversion')}
@@ -125,7 +124,7 @@ const Converter: React.FC = () => {
       </div>
 
       <table className="w-full mt-5 text-sm">
-        <caption className="text-left text-[11px] font-semibold uppercase tracking-wider text-zinc-500 mb-2">{t('Through the day')}</caption>
+        <caption className="text-left cm-label mb-2">{t('Through the day')}</caption>
         <thead>
           <tr className="text-left text-zinc-500 border-b border-white/10">
             <th scope="col" className="py-2 font-medium">{from.name}</th>

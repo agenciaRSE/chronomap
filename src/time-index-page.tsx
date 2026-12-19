@@ -1,5 +1,4 @@
-import './lib/analytics';
-import './page.css';
+import './page';
 
 // Client-side search filter for the /time hub. All city links are static HTML
 // (crawlable); this just shows/hides them as you type. No framework needed.

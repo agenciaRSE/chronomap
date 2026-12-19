@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#09090b" />
+    <meta name="theme-color" content="#030405" />
 
     <title>Generador de Timestamps de Discord — Todos los Formatos, Vista Previa | ChronoMap</title>
     <meta name="description" content="Generador de timestamps de Discord gratis. Elige fecha y hora, copia el código y se muestra en la zona horaria de cada usuario. Todos los formatos (corto, largo, relativo) con vista previa en vivo." />
@@ -68,46 +68,39 @@
       }
     </script>
   </head>
-  <body class="min-h-screen antialiased relative overflow-x-hidden selection:bg-blue-500/30 selection:text-white">
-    <header class="sticky top-0 z-40 w-full border-b border-white/5 bg-[#09090b]/85 backdrop-blur-md">
-      <nav class="max-w-5xl mx-auto flex items-center justify-between gap-4 px-4 sm:px-6 h-14">
-        <a href="/es" class="inline-flex items-center gap-2 group shrink-0" aria-label="Inicio de ChronoMap">
-          <span class="relative w-6 h-6 flex items-center justify-center shrink-0">
-            <span class="absolute inset-0 rounded-full border-[1.5px] border-zinc-700/50 animate-[spin_12s_linear_infinite]"></span>
-            <span class="absolute inset-1 rounded-full border-[1.5px] border-blue-500/80 border-t-transparent animate-[spin_8s_linear_infinite_reverse]"></span>
-            <span class="w-1.5 h-1.5 rounded-full bg-blue-500 drop-shadow-[0_0_5px_rgba(59,130,246,0.9)]"></span>
-          </span>
-          <span class="text-[15px] font-semibold tracking-tight text-white group-hover:text-blue-400 transition-colors">ChronoMap</span>
-        </a>
-        <div class="flex items-center gap-x-4 sm:gap-x-5 text-[13px] text-zinc-400">
-          <a href="/es/time-zone-map" class="hover:text-white transition-colors whitespace-nowrap">Husos horarios</a>
-          <a href="/es/time-zone-converter" class="hover:text-white transition-colors whitespace-nowrap hidden sm:inline">Conversor</a>
-          <a href="/es/meeting-planner" class="hover:text-white transition-colors whitespace-nowrap hidden sm:inline">Planificador</a>
-          <a href="/es/flight-time-calculator" class="hover:text-white transition-colors whitespace-nowrap hidden md:inline">Vuelos</a>
-          <a href="/es/jet-lag-calculator" class="hover:text-white transition-colors whitespace-nowrap hidden lg:inline">Jet lag</a>
-          <a href="/es/flight-route-map" class="hover:text-white transition-colors whitespace-nowrap hidden lg:inline">Ruta</a>
-          <a href="/discord-timestamp-generator" hreflang="en" class="text-zinc-500 hover:text-white transition-colors border-l border-white/10 pl-4">EN</a>
+  <body class="min-h-screen relative">
+    <header class="site-header">
+      <nav>
+        <a href="/es" class="cm-brand" aria-label="Inicio de ChronoMap">ChronoMap</a>
+        <div class="site-links">
+          <a href="/es/time-zone-map">Husos horarios</a>
+          <a href="/es/time-zone-converter">Conversor</a>
+          <a href="/es/meeting-planner">Planificador</a>
+          <a href="/es/flight-time-calculator">Vuelos</a>
+          <a href="/es/jet-lag-calculator">Jet lag</a>
+          <a href="/es/flight-route-map">Ruta</a>
         </div>
+        <a href="/discord-timestamp-generator" hreflang="en" class="cm-button">EN</a>
       </nav>
     </header>
-    <main class="relative z-10 flex flex-col items-center px-4 sm:px-6 pt-10 pb-28">
+    <main class="relative z-10 flex flex-col items-center px-4 sm:px-6 pt-10 pb-14">
 
-      <header class="max-w-2xl w-full text-center flex flex-col items-center mb-12 reveal">
-        <h1 class="text-4xl sm:text-5xl md:text-[56px] leading-[1.08] font-semibold tracking-tight text-shimmer mb-5">Generador de Timestamps de Discord</h1>
-        <p class="text-base sm:text-lg text-zinc-400 leading-relaxed max-w-xl">Elige cualquier fecha y hora, copia el código y pégalo en Discord. Se muestra en la zona horaria de cada miembro — un solo código, correcto para todos.</p>
+      <header class="max-w-2xl w-full text-center flex flex-col items-center mb-12">
+        <h1 class="mb-5">Generador de Timestamps de Discord</h1>
+        <p class="max-w-xl">Elige cualquier fecha y hora, copia el código y pégalo en Discord. Se muestra en la zona horaria de cada miembro — un solo código, correcto para todos.</p>
       </header>
 
-      <div class="w-full max-w-2xl mx-auto mb-16 reveal" style="animation-delay:.1s" id="discord-app">
+      <div class="w-full max-w-2xl mx-auto mb-16" id="discord-app">
         <div class="glass-panel rounded-2xl p-8 text-center text-zinc-500">Cargando el generador… Todos los formatos y cómo funcionan están más abajo.</div>
       </div>
 
-      <section class="max-w-2xl w-full mx-auto mb-16 reveal">
+      <section class="max-w-2xl w-full mx-auto mb-16">
         <div class="text-center mb-8">
-          <h2 class="text-3xl font-semibold tracking-tight text-white mb-2">Formatos de timestamp de Discord</h2>
+          <h2 id="reference-heading" class="text-3xl font-semibold tracking-tight text-white mb-2">Formatos de timestamp de Discord</h2>
           <p class="text-zinc-400 text-sm sm:text-base">Se escribe <code class="font-mono text-blue-300">&lt;t:UNIX:estilo&gt;</code>. Discord recoge nueve estilos en su <a href="https://docs.discord.com/developers/reference" rel="noopener" class="text-blue-400 hover:text-blue-300 transition-colors">referencia para desarrolladores</a>, incluidos los nuevos <code class="font-mono text-blue-300">s</code> y <code class="font-mono text-blue-300">S</code>. Los ejemplos son orientativos; el texto real depende de los ajustes de Discord de cada lector.</p>
         </div>
         <div class="glass-panel rounded-xl overflow-hidden relative glow-line">
-          <div class="overflow-x-auto">
+          <div class="overflow-x-auto" role="region" aria-labelledby="reference-heading" tabindex="0">
             <table class="w-full text-left border-collapse min-w-[520px] text-sm">
               <thead>
                 <tr class="bg-white/[0.02] border-b border-white/10 text-[11px] font-medium text-zinc-500 uppercase tracking-wider">
@@ -130,7 +123,7 @@
         </div>
       </section>
 
-      <section class="max-w-5xl w-full mx-auto grid grid-cols-1 lg:grid-cols-2 gap-6 mb-16 reveal">
+      <section class="max-w-5xl w-full mx-auto grid grid-cols-1 lg:grid-cols-2 gap-6 mb-16">
         <div class="glass-panel rounded-2xl p-6 sm:p-8 relative overflow-hidden">
           <div class="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-transparent pointer-events-none"></div>
           <h2 class="text-xl font-semibold text-white flex items-center gap-3 mb-6 relative z-10">
@@ -178,16 +171,9 @@
         </div>
       </section>
 
-      <footer class="w-full text-center mt-6 reveal">
+      <footer class="w-full text-center mt-6">
         <div class="flex flex-col items-center gap-5">
-          <a href="/es" class="inline-flex items-center gap-2 group">
-            <span class="relative w-6 h-6 flex items-center justify-center shrink-0">
-              <span class="absolute inset-0 rounded-full border border-zinc-700"></span>
-              <span class="absolute inset-0.5 rounded-full border border-blue-500/60 border-t-transparent"></span>
-              <span class="w-1 h-1 rounded-full bg-white/50"></span>
-            </span>
-            <span class="text-sm font-medium text-zinc-400 group-hover:text-zinc-200 transition-colors">ChronoMap</span>
-          </a>
+          <a href="/es" class="cm-brand">ChronoMap</a>
           <nav class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[13px] text-zinc-500">
             <a href="/es" class="hover:text-zinc-300 transition-colors">Reloj mundial</a>
             <a href="/es/time-zone-map" class="hover:text-zinc-300 transition-colors">Mapa de husos horarios</a>

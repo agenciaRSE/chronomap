@@ -1,183 +1,217 @@
-/* Shared stylesheet for standalone SEO/content pages (Discord generator,
- * time zone map, and future pages). Same Tailwind theme as the app
- * (src/index.css) — Inter/JetBrains Mono + primary blue — WITHOUT the app-shell
- * `body { overflow: hidden }`, so these pages scroll. Plus a small,
- * platform-consistent motion/effects layer (moving gradients, animated thin
- * borders, shimmer, reveals). All CSS — CSP-safe, no inline scripts. */
+/* Standalone tools and content can scroll. Only the map imports index.css. */
 @import "tailwindcss";
+@import "./theme.css";
 
-@theme {
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, monospace;
-  --color-primary: #3b82f6; /* blue-500 */
-}
-
-body {
-  position: relative;
-  background-color: #09090b; /* zinc-950 */
-  color: #e4e4e7; /* zinc-200 */
-  font-family: var(--font-sans);
-}
-
-/* ── Moving-gradient backdrop ─────────────────────────────────────────────
- * Slowly drifting blue/violet auroras behind everything, plus a masked dot
- * grid. Fixed layers, pointer-events off, sit at z-index -1 under content. */
-body::before {
-  content: "";
-  position: fixed;
-  inset: -20%;
-  z-index: -2;
-  pointer-events: none;
-  background:
-    radial-gradient(38% 42% at 18% 8%, rgba(59, 130, 246, 0.18), transparent 60%),
-    radial-gradient(34% 38% at 88% 14%, rgba(139, 92, 246, 0.14), transparent 58%),
-    radial-gradient(46% 44% at 60% 100%, rgba(37, 99, 235, 0.12), transparent 60%);
-  filter: blur(10px);
-  animation: bg-drift 26s ease-in-out infinite alternate;
-}
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-  background-size: 22px 22px;
-  -webkit-mask-image: radial-gradient(120% 90% at 50% 0%, #000 30%, transparent 78%);
-  mask-image: radial-gradient(120% 90% at 50% 0%, #000 30%, transparent 78%);
-}
-@keyframes bg-drift {
-  0% { transform: translate3d(-1.5%, 0, 0) scale(1); }
-  100% { transform: translate3d(1.5%, -3%, 0) scale(1.08); }
-}
-
-/* ── Animated thin gradient border ────────────────────────────────────────
- * A rotating conic gradient masked to a 1px ring. Base zinc edge is always
- * visible; a blue→violet highlight sweeps around. Apply `.gradient-border`
- * to an element WITHOUT its own border. */
-@property --brd-angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
-.gradient-border::before {
+html { scroll-padding-top: 5rem; }
+.android-app [data-hide-in-app] { display: none; }
+html.embed-frame { color-scheme: normal; }
+.embed-frame body { background: transparent; }
+html:not(.embed-frame) body::before {
   content: "";
   position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: conic-gradient(
-    from var(--brd-angle),
-    rgba(63, 63, 70, 0.7) 0deg,
-    rgba(59, 130, 246, 0.9) 45deg,
-    rgba(139, 92, 246, 0.65) 95deg,
-    rgba(63, 63, 70, 0.7) 165deg,
-    rgba(63, 63, 70, 0.7) 360deg
-  );
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask-composite: exclude;
-  animation: brd-spin 7s linear infinite;
+  inset: 0 0 auto;
+  height: min(56rem, 100%);
   pointer-events: none;
+  background: url("/sky.svg") no-repeat center top / max(100%, 980px) auto,
+    radial-gradient(ellipse at 50% 0, #142238aa, transparent 65%),
+    var(--stars);
+  mask-image: linear-gradient(black 24%, transparent 100%);
 }
-@keyframes brd-spin {
-  to { --brd-angle: 360deg; }
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: #080b10f2;
+  border-bottom: 1px solid var(--color-border);
+  backdrop-filter: blur(14px);
 }
+.site-header nav {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  max-width: 72rem;
+  min-height: 66px;
+  margin: auto;
+  padding-inline: clamp(1rem, 3vw, 2rem);
+}
+.site-links {
+  display: flex;
+  align-items: center;
+  gap: clamp(.9rem, 2vw, 1.75rem);
+  margin-left: auto;
+  white-space: nowrap;
+  font-size: .8125rem;
+  font-weight: 500;
+  color: var(--color-muted-foreground);
+}
+.site-links a {
+  position: relative;
+  padding-block: .75rem;
+  transition: color .15s;
+}
+.site-links a:hover { color: white; }
+.site-links [aria-current] { color: var(--color-primary); }
+.site-links [aria-current]::after {
+  content: "";
+  position: absolute;
+  height: 2px;
+  bottom: 0;
+  inset-inline: 8%;
+  background: linear-gradient(90deg, transparent, var(--color-primary), transparent);
+}
+.site-header [hreflang] { font: 500 .75rem var(--font-mono); }
 
-/* ── Shimmering gradient text (for headings) ──────────────────────────────*/
-.text-shimmer {
-  background: linear-gradient(100deg, #fafafa 32%, #93c5fd 50%, #fafafa 68%);
-  background-size: 220% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-  animation: text-shimmer 7s linear infinite;
+main p a:not(.cm-button, .cm-brand) {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 50%, transparent);
+  text-underline-offset: .2em;
 }
-@keyframes text-shimmer {
-  to { background-position: -220% 0; }
+main p a:hover { text-decoration-color: currentColor; }
+main > header { text-wrap: balance; }
+main > header h1 {
+  font-size: clamp(2rem, 4vw, 3.125rem);
+  line-height: 1.12;
+  letter-spacing: -.045em;
+  font-weight: 575;
+  color: var(--color-foreground);
 }
+main > header > p:first-of-type:not(.text-xs) {
+  font-size: clamp(.9375rem, 1.45vw, 1.0625rem);
+  line-height: 1.6;
+  color: #b6c2d4;
+}
+main > section { overflow-wrap: anywhere; }
+main > footer {
+  border-top: 1px solid var(--color-border);
+  max-width: 68rem;
+  padding-top: 1.875rem;
+}
+footer .cm-brand { font-size: .9375rem; }
+footer .cm-brand::before { width: 1.75rem; height: 1.75rem; }
+footer nav a { padding-block: .25rem; }
+footer nav a:hover { color: var(--color-primary); }
 
-/* ── Inside the Android app: hide links to its own Play listing ───────────*/
-.android-app [data-hide-in-app] {
-  display: none !important;
-}
-
-/* ── Entrance reveal (on load) ────────────────────────────────────────────*/
-@keyframes fade-up {
-  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: none; }
-}
-.reveal {
-  animation: fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-/* ── Hover lift + glow for interactive cards ──────────────────────────────*/
-.card-hover {
-  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
-}
-.card-hover:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 14px 40px -18px rgba(59, 130, 246, 0.45);
-}
-
-/* ── Glass panels / cards (aidesigner-inspired) ───────────────────────────*/
+/* Existing templates and all generated city pages share these surfaces. */
 .glass-panel {
-  background: rgba(24, 24, 27, 0.4);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 4px 24px -1px rgba(0, 0, 0, 0.5);
+  background: linear-gradient(165deg, #10151de8, var(--color-card) 64%);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  box-shadow: 0 8px 26px #0003;
 }
 .glass-card {
-  background: linear-gradient(180deg, rgba(39, 39, 42, 0.2) 0%, rgba(24, 24, 27, 0.4) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s, background 0.3s, box-shadow 0.3s;
+  background: var(--color-field);
+  border: 1px solid var(--subtle-border);
+  transition: color .18s, border-color .18s, background-color .18s;
 }
-.glass-card:hover {
-  border-color: rgba(59, 130, 246, 0.3);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 32px -4px rgba(59, 130, 246, 0.15);
+:is(a, button, details).glass-card:is(:hover, :focus-within),
+.glass-card[open] {
+  background: var(--color-secondary);
+  border-color: #a6cafe52;
 }
-/* Thin glowing top line for panel headers */
+.faq summary:focus-visible { outline-offset: -3px; border-radius: inherit; }
+.faq summary > span:last-child { color: var(--color-primary); }
+.glow-line { position: relative; }
 .glow-line::before {
   content: "";
   position: absolute;
-  top: 0;
-  left: 10%;
-  right: 10%;
+  top: -1px;
+  inset-inline: 8%;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.5), transparent);
+  background: linear-gradient(90deg, transparent, #a6cafe88, transparent);
+  pointer-events: none;
 }
-/* Live equalizer bars */
-.eq-bar {
-  width: 3px;
-  border-radius: 2px;
-  background: currentColor;
-  animation: eq 0.5s ease-in-out infinite alternate;
+.clock-result {
+  background: radial-gradient(ellipse at 50% 0, #a6cafe14, transparent 85%), var(--color-ink);
+  border: 1px solid #a6cafe38;
+  border-radius: var(--radius-control);
 }
-.eq-bar:nth-child(2) { animation-delay: 0.2s; }
-.eq-bar:nth-child(3) { animation-delay: 0.1s; }
-@keyframes eq {
-  from { height: 4px; }
-  to { height: 14px; }
+.clock-result .tabular-nums, .glass-panel .font-mono.tabular-nums {
+  letter-spacing: -.035em;
+  font-weight: 500;
+}
+.glass-panel table { font-variant-numeric: tabular-nums; }
+.glass-panel tbody tr:hover { background: #a6cafe08; }
+.glass-panel :where(label, .grid > *) { min-width: 0; }
+.glass-panel :where(input, select) { max-width: 100%; }
+.glass-panel :where(caption, .uppercase.tracking-wider) {
+  font-family: var(--font-mono);
+  letter-spacing: .1em;
+  font-weight: 500;
+}
+.glass-panel:has(.cm-popover) { overflow: visible; z-index: 20; }
+.cm-popover { overscroll-behavior: contain; }
+.cm-popover button:focus-visible { outline-offset: -2px; }
+
+.planner-grid .planner-label {
+  position: sticky;
+  align-self: stretch;
+  left: 0;
+  z-index: 1;
+  background: var(--color-card);
+  box-shadow: -1rem 0 var(--color-card);
 }
 
-/* ── Respect reduced-motion ───────────────────────────────────────────────*/
-@media (prefers-reduced-motion: reduce) {
-  body::before,
-  .gradient-border::before,
-  .text-shimmer,
-  .reveal,
-  .eq-bar {
-    animation: none !important;
+@media (max-width: 859px) {
+  html { scroll-padding-top: 7rem; }
+  .site-header nav { flex-wrap: wrap; padding-top: 8px; gap: 2px; }
+  .site-header [hreflang] { margin-left: auto; min-height: 32px; }
+  .site-links {
+    flex-basis: 100%;
+    order: 1;
+    gap: 1.25rem;
+    overflow-x: auto;
+    scrollbar-width: none;
   }
-  .text-shimmer {
-    color: #fafafa;
-    -webkit-text-fill-color: #fafafa;
+  .site-links a:focus-visible { outline-offset: -2px; }
+
+  .site-header nav:has(.site-toggle) { min-height: 60px; padding-block: 0; gap: .5rem; }
+  .site-toggle { margin-left: auto; }
+  .site-toggle::before {
+    content: "";
+    width: 12px;
+    height: 9px;
+    background: linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat;
+    border-block: 1px solid;
   }
-  .card-hover:hover {
-    transform: none;
+  .site-toggle ~ [hreflang] { margin-left: 0; min-height: 36px; }
+  .site-links[popover]:not(:popover-open) { display: none; }
+  .site-links[popover]:popover-open {
+    position: fixed;
+    inset: 64px clamp(1rem, 3vw, 2rem) auto auto;
+    margin: 0;
+    padding: 6px;
+    flex-direction: column;
+    align-items: stretch;
+    width: min(16rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 76px);
+    overflow: auto;
+    gap: 0;
+    border-radius: var(--radius-panel);
+    border: 1px solid var(--color-border);
+    background: var(--color-card);
+    box-shadow: var(--layer-shadow);
+    color: var(--color-foreground);
   }
+  .site-links[popover] a { padding-inline: .75rem; border-radius: var(--radius-control); }
+  .site-links[popover] a:is([aria-current], :hover, :focus-visible) { background: var(--color-secondary); }
+  .site-links[popover] [aria-current]::after { display: none; }
+}
+@media (max-width: 359px) {
+  .site-toggle { font-size: .75rem; padding-inline: .5rem; }
+  .site-header .cm-brand { font-size: .9375rem; gap: .25rem; }
+  .site-header .cm-brand::before { width: 1.75rem; height: 1.75rem; }
+}
+@media (max-width: 639px) {
+  main > header { margin-bottom: 1.75rem; }
+  main > section { margin-bottom: 2rem; }
+  main > footer { padding-top: 1.25rem; }
+  .glass-panel table { font-size: .8125rem; }
+  .glass-panel th, .glass-panel td { overflow-wrap: normal; }
+  .clock-result { padding-inline: .75rem; }
+  .sun-times .uppercase { font-size: 10px; letter-spacing: 0; }
+  .sun-times .font-mono { font-size: 12px; }
+  .sun-times svg { display: none; }
+}
+@media (max-height: 500px) {
+  .site-header { position: relative; }
 }

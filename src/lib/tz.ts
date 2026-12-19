@@ -1,3 +1,5 @@
+import { isES } from './i18n';
+
 // Shared IANA-timezone helpers (Intl only, no tz lib). Used by the comparator
 // and meeting-planner islands; covered by test/tz.test.ts.
 
@@ -31,13 +33,13 @@ export function ymdInTz(d: Date, tz: string): { y: number; mo: number; d: number
 export const hourInTz = (d: Date, tz: string): number =>
   Number(new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', hour12: false }).format(d)) % 24;
 
-// "3:05 PM" style local time in a zone.
+// Display labels use the page language. Numeric offsets and calendar maths above stay locale independent.
 export const timeLabel = (d: Date, tz: string): string =>
-  new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit', hour12: true }).format(d);
+  isES ? hm24(d, tz) : new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit', hour12: true }).format(d);
 
 // "Mon, Jul 6" style local date in a zone.
 export const dayLabel = (d: Date, tz: string): string =>
-  new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short', month: 'short', day: 'numeric' }).format(d);
+  new Intl.DateTimeFormat(isES ? 'es-ES' : 'en-US', { timeZone: tz, weekday: 'short', month: 'short', day: 'numeric' }).format(d);
 
 // Resolve a wall-clock time in `tz` (mo is 1-based) to a real UTC instant. Two passes:
 // the offset at the wall time read as UTC can be on the wrong side of a DST change

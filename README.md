@@ -1,122 +1,124 @@
 <div align="center">
 
-<a href="https://www.chronomap.top"><img src="public/favicon.svg" width="72" alt=""></a>
+<a href="https://www.chronomap.top/"><img src="public/favicon.svg" width="72" alt=""></a>
 
 # ChronoMap
 
-**The world clock you actually want to look at.**
-A free, open-source world clock, time zone map and toolkit: 2D map and 3D globe, meeting planner, time zone converter, flight tools and a Discord timestamp generator. No account, no ads, everything runs in your browser.
+**Compare local times on a 3D globe, plan a meeting across time zones or work out when a flight lands.**
 
-[![Live site](https://img.shields.io/badge/live-chronomap.top-2563eb?style=for-the-badge&logo=googlechrome&logoColor=white)](https://www.chronomap.top)
-[![Android app](https://img.shields.io/badge/Google_Play-Android_app-34A853?style=for-the-badge&logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=top.chronomap.app)
-[![Windows app](https://img.shields.io/badge/Microsoft_Store-Windows_app-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://apps.microsoft.com/detail/9pbr7jfs1mx0)
-[![License: MIT](https://img.shields.io/badge/license-MIT-a855f7?style=for-the-badge)](LICENSE)
-[![PRs welcome](https://img.shields.io/badge/PRs-welcome-22c55e?style=for-the-badge)](CONTRIBUTING.md)
+[Open the world clock](https://www.chronomap.top/) · [En español](#en-español) · [Release notes](https://github.com/agenciaRSE/chronomap/releases/latest) · [Run locally](#run-locally)
 
-<a href="https://www.chronomap.top"><img src="docs/screenshots/globe.png" width="100%" alt="ChronoMap home: live clock, 3D globe with city dots and a time scrubber to move forwards or backwards in time"></a>
+[![GitHub release](https://img.shields.io/github/v/release/agenciaRSE/chronomap?label=release&color=a6cafe&labelColor=181e26)](https://github.com/agenciaRSE/chronomap/releases/latest)
+[![Google Play](https://img.shields.io/badge/Android-Google%20Play-79e1b4?labelColor=181e26)](https://play.google.com/store/apps/details?id=top.chronomap.app)
+[![Microsoft Store](https://img.shields.io/badge/Windows-Microsoft%20Store-a6cafe?labelColor=181e26)](https://apps.microsoft.com/detail/9pbr7jfs1mx0)
+[![MIT license](https://img.shields.io/badge/license-MIT-e3edff?labelColor=181e26)](LICENSE)
 
-[**Open ChronoMap →**](https://www.chronomap.top) · [Español](#-en-español) · [Contribute](#-contributing)
+<a href="docs/screenshots/globe.png"><img src="docs/screenshots/globe.png" width="100%" alt="ChronoMap v4 with six city clocks, a rotating globe and a timeline under the map"></a>
 
 </div>
 
----
+## What's new in ChronoMap 4
 
-## ✨ What you can do
+The globe's orbital design now carries through to the clock, timeline, news bar and every tool. Switch between the globe and a flat map, expand either view, or pause the headlines while the clocks keep running.
 
-| Tool | What it does |
-|---|---|
-| 🌍 **[World clock map](https://www.chronomap.top/)** | Live local time on a 2D map or a draggable 3D globe. Hover a country, pin cities to compare them, and scrub forwards or backwards through time. |
-| 🗺️ **[Time zone map](https://www.chronomap.top/time-zone-map)** | The current time in every UTC offset, from UTC−12 to UTC+14, with live clocks for major cities. |
-| 🤝 **[Meeting planner](https://www.chronomap.top/meeting-planner)** | Add everyone's city and see working hours side by side. The overlap is highlighted and the plan can be shared with a link. |
-| 🔁 **[Time zone converter](https://www.chronomap.top/time-zone-converter)** | Convert between abbreviations (EST, PST, GMT, IST, SGT…) or 200 cities, with daylight saving handled. |
-| 💬 **[Discord timestamp generator](https://www.chronomap.top/discord-timestamp-generator)** | Turn any date into a `<t:UNIX:style>` code that shows up in each reader's own time zone, with a live preview of every format. |
-| ✈️ **[Flight route map](https://www.chronomap.top/flight-route-map)** | Plot airports and layovers on a world map and see the local time at every stop. |
-| 🕓 **[Flight time calculator](https://www.chronomap.top/flight-time-calculator)** | Arrival time and real duration across time zones. |
-| 😴 **[Jet lag calculator](https://www.chronomap.top/jet-lag-calculator)** | Estimate recovery time and get tips for the trip. |
-| ⏱️ **[Clock widget](https://www.chronomap.top/clock-widget)** | A free live clock you can embed on any website. |
-| 🏙️ **[City pages](https://www.chronomap.top/time)** | Local time, UTC offset and daylight saving dates for 200 cities. |
+- **Compare cities.** Search with or without accents, pin a city and select its clock to centre the map. A shared link preserves the view and the time you picked.
+- **Move through time.** Drag the timeline or focus it and use the arrow keys to step one minute at a time. Page Up and Page Down move by an hour. Select **Live** to return to the present.
+- **Set a reminder.** Use the bell to start a timer or set a local alarm with a note. Keep the tab open to receive the alert.
 
-Everything is available in **English and Spanish**, and there are free apps for **[Android](https://www.chronomap.top/android)** on Google Play and **[Windows](https://www.chronomap.top/windows)** on the Microsoft Store.
+See the [v4.0.0 release](https://github.com/agenciaRSE/chronomap/releases/tag/v4.0.0) or browse the [full changelog](CHANGELOG.md).
+
+## Plan a call or a trip
+
+On 21 December 2026, **15:00 in Madrid** is **14:00 in London** and **09:00 in New York**. [Open this conversion](https://www.chronomap.top/time-zone-converter?from=madrid&to=new-york&t=15%3A00&d=2026-12-21) and change the date to see how daylight saving affects the result.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/meeting-planner.png" alt="Meeting planner with Madrid, London and New York; the overlapping working hours are highlighted in green"></td>
-    <td width="50%"><img src="docs/screenshots/flight-route.png" alt="Flight route map with a dashed route from JFK to MAD"></td>
+    <td width="51%" valign="top" align="center">
+      <a href="https://www.chronomap.top/meeting-planner"><strong>Meeting planner</strong></a><br><br>
+      <a href="docs/screenshots/meeting-planner.png"><img width="100%" src="docs/screenshots/meeting-planner.png" alt="The three cities share a three-hour window. The selected meeting can be saved to a calendar."></a>
+    </td>
+    <td width="49%" valign="top" align="center">
+      <a href="https://www.chronomap.top/time-zone-map"><strong>Time zone map</strong></a><br><br>
+      <a href="docs/screenshots/time-zone-map.png"><img width="100%" src="docs/screenshots/time-zone-map.png" alt="Twelve city clocks showing local dates, UTC offsets and day or night dials"></a>
+    </td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/discord.png" alt="Discord timestamp generator with every format and a live preview"></td>
-    <td width="50%"><img src="docs/screenshots/time-zone-map.png" alt="Time zone map showing the current time in every UTC offset"></td>
+    <td valign="top" align="center">
+      <a href="https://www.chronomap.top/flight-route-map"><strong>Flight route map</strong></a><br><br>
+      <a href="docs/screenshots/flight-route.png"><img width="100%" src="docs/screenshots/flight-route.png" alt="An eight-hour flight from Madrid to New York leaves at 11 am and lands at 1 pm local time"></a>
+    </td>
+    <td valign="top" align="center">
+      <a href="https://www.chronomap.top/discord-timestamp-generator"><strong>Discord timestamps</strong></a><br><br>
+      <a href="docs/screenshots/discord.png"><img width="100%" src="docs/screenshots/discord.png" alt="Nine Discord timestamp formats and their previews for the same meeting in Madrid"></a>
+    </td>
   </tr>
 </table>
 
-## 🧭 How it works
+| More tools | What you can do |
+| --- | --- |
+| [City clocks](https://www.chronomap.top/time) | Check local time, daylight saving, sunrise and sunset for 200 cities. |
+| [Time zone converter](https://www.chronomap.top/time-zone-converter) | Convert a date and time between cities or time zone abbreviations and share the result. |
+| [Flight time calculator](https://www.chronomap.top/flight-time-calculator) | Find the local arrival time or calculate the elapsed time between takeoff and landing. |
+| [Jet lag calculator](https://www.chronomap.top/jet-lag-calculator) | Estimate the time difference and plan when to sleep before and after a trip. |
+| [Clock widget](https://www.chronomap.top/clock-widget) | Choose a city, preview light and dark themes and copy the embed code for your site. |
 
-- **No backend for the time math.** Every conversion uses the browser's own IANA time zone database through `Intl` and `date-fns-tz`, so daylight saving changes are always correct.
-- **Maps** are drawn with D3 and TopoJSON (`public/countries-110m.json`); city coordinates are resolved to time zones with `tz-lookup`.
-- **Every tool is its own lightweight page** (a Vite multi-page build), and a static page for each city and common time zone conversion is generated at build time by `scripts/gen-city-pages.mjs`, with the live clock added as a small React island.
-- **Privacy first.** No accounts and no ad trackers. The only analytics are Cloudflare's cookieless Web Analytics. A strict Content Security Policy is set in `public/_headers` (Cloudflare) and mirrored in `vercel.json`.
+## En español
 
-### Tech stack
+[Abre ChronoMap en español](https://www.chronomap.top/es/) para comparar ciudades, preparar una reunión o calcular a qué hora llegarás a tu destino. Es gratis y funciona sin cuenta.
 
-![React](https://img.shields.io/badge/React_18-20232A?style=flat-square&logo=react&logoColor=61DAFB)
-![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
-![Vite](https://img.shields.io/badge/Vite_6-646CFF?style=flat-square&logo=vite&logoColor=white)
-![D3](https://img.shields.io/badge/D3-F9A03C?style=flat-square&logo=d3dotjs&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS_4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
-![Cloudflare](https://img.shields.io/badge/Cloudflare_Workers-F38020?style=flat-square&logo=cloudflare&logoColor=white)
+En la versión 4, el reloj, las barras y las herramientas comparten el diseño del globo. En el móvil puedes acercar el mapa con dos dedos, arrastrar la línea de tiempo y pulsar **En vivo** para volver a la hora actual. El botón de información abre las **Novedades**.
 
-## 🚀 Run it locally
+<table>
+  <tr>
+    <td width="35%" align="center" valign="top">
+      <a href="https://www.chronomap.top/es/"><strong>Reloj mundial</strong></a><br><br>
+      <a href="docs/screenshots/mobile-globe.png"><img width="100%" src="docs/screenshots/mobile-globe.png" alt="Globo interactivo con el reloj y la línea de tiempo en un móvil"></a>
+    </td>
+    <td width="30%" align="center" valign="top">
+      <a href="https://www.chronomap.top/es/time/madrid"><strong>Hora en Madrid</strong></a><br><br>
+      <a href="docs/screenshots/mobile-city.png"><img width="100%" src="docs/screenshots/mobile-city.png" alt="Hora local, amanecer y puesta de sol en Madrid y comparación con otras seis ciudades"></a>
+    </td>
+    <td width="35%" align="center" valign="top">
+      <a href="https://www.chronomap.top/es/time-zone-converter?from=madrid&amp;to=new-york&amp;t=15%3A00&amp;d=2026-12-21"><strong>Conversor</strong></a><br><br>
+      <a href="docs/screenshots/mobile-converter.png"><img width="100%" src="docs/screenshots/mobile-converter.png" alt="Las 15:00 de Madrid equivalen a las 9:00 en Nueva York el 21 de diciembre de 2026"></a>
+    </td>
+  </tr>
+</table>
 
-You need **Node.js 22+**.
+[Planificador de reuniones](https://www.chronomap.top/es/meeting-planner) · [Calculadora de vuelos](https://www.chronomap.top/es/flight-time-calculator) · [Rutas con escalas](https://www.chronomap.top/es/flight-route-map) · [Historial de cambios](CHANGELOG.md)
+
+## Run locally
+
+Use Node.js 22 or newer and npm.
 
 ```bash
 git clone https://github.com/agenciaRSE/chronomap.git
 cd chronomap
-npm install
-npm run dev        # http://localhost:3000
+npm ci
+npm run dev
 ```
 
-| Command | What it does |
-|---|---|
-| `npm run dev` | Dev server with hot reload |
-| `npm run build` | Type-check and production build into `dist/` |
-| `npm test` | Unit tests (time zones, calendar, redirects, page content) |
-| `npm run lint` | TypeScript check without emitting |
-| `npm run deploy` | Test, build and publish to Cloudflare, then notify IndexNow (maintainers; pushing to GitHub does not deploy there) |
+Open [localhost:3000](http://localhost:3000/) or [localhost:3000/es/](http://localhost:3000/es/).
 
-### Project map
+| Command | Purpose |
+| --- | --- |
+| `npm run lint` | Check TypeScript without writing build files. |
+| `npm test` | Run the time zone, calendar, redirects, content and release tests. |
+| `npm run build` | Generate the city and comparison pages, check types and build into `dist/`. |
+| `npm run preview` | Preview the production build locally. |
 
-```
-App.tsx, index.tsx     main world-clock app (map, globe, scrubber, pinned cities)
-components/            MapChart (2D/3D), TimeScrubber, LocationSearch, DiscordGenerator…
-src/                   one entry per tool page + data (cities, zones, airports)
-scripts/               static page generator for tools and city pages
-es/                    Spanish versions of every page
-worker/                Cloudflare Worker: redirects and the news ticker proxy
-api/                   the same news proxy as a Vercel function (fallback host)
-test/                  node:test suites
-```
+## How it works
 
-## 🤝 Contributing
+- **Time and maps.** ChronoMap uses the browser's IANA time zone data through `Intl`, `date-fns` and `date-fns-tz`. D3 and TopoJSON draw the maps. `tz-lookup` matches coordinates to time zones.
+- **Interface.** React, TypeScript, Vite and Tailwind CSS power the app. [The shared theme](src/theme.css) defines colours, typography and controls. [Map styles](src/index.css), [timeline styles](src/timeline.css) and [tool page styles](src/page.css) handle each layout.
+- **Pages.** [The generator](scripts/gen-city-pages.mjs) builds static city and comparison pages. Small React components update the clocks. The tools and world map are available in English and Spanish, with 200 city pages in English and 30 in Spanish.
+- **Privacy.** Time conversions happen in the browser. The site hosts its own fonts and uses cookieless Cloudflare Web Analytics. See the [privacy policy](https://www.chronomap.top/privacy).
+- **Hosting.** Cloudflare Workers serves the site and proxies the news feed. The [Worker configuration](wrangler.jsonc) and [response headers](public/_headers) live here. Maintainers deploy separately with `npm run deploy`, which runs tests, builds the site, deploys to Cloudflare and notifies IndexNow. Publishing a GitHub release does not deploy the site.
 
-ChronoMap is a side project that grew into a full toolkit, and it gets better with every person who uses it. **If you like it, you're very welcome to help**, whether that's code, a translation, a bug report or just an idea.
+## Contributing
 
-Good places to start:
+[Report an issue](https://github.com/agenciaRSE/chronomap/issues/new/choose) or read the [contribution guide](CONTRIBUTING.md). For a time zone report, include the city, date, expected local time and the time you saw. Corrections to city data, translations and accessibility improvements are welcome.
 
-- 🌐 **Translations.** Today it speaks English and Spanish. Adding another language is a great first contribution.
-- 🏙️ **Cities and airports.** Missing your city or a common layover? The data lives in `src/cities.json` and `src/airports.json`.
-- 🐛 **Time zone edge cases.** Daylight saving transitions, half-hour and 45-minute offsets, unusual places: if something looks off, open an issue with the city and the time.
-- ♿ **Accessibility and mobile.** Keyboard use, screen readers and touch on the 3D globe can always improve.
-- 💡 **New tools.** Have an idea that fits a time zone toolkit? Open an issue to talk about it first.
+## License
 
-Read **[CONTRIBUTING.md](CONTRIBUTING.md)** for the workflow. If ChronoMap saved you some mental math, a ⭐ on the repo helps other people find it.
-
-## 🇪🇸 En español
-
-ChronoMap es un reloj mundial y un conjunto de herramientas de husos horarios **gratis y de código abierto**: mapa 2D y globo 3D, planificador de reuniones, conversor, mapa de rutas de vuelo, calculadora de jet lag y generador de timestamps para Discord. Sin cuenta ni anuncios, todo funciona en tu navegador. Está en **[chronomap.top/es](https://www.chronomap.top/es/)**.
-
-¿Te gusta? Las contribuciones son bienvenidas: traducciones, ciudades, errores con el horario de verano o ideas nuevas. Mira [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## 📄 License
-
-[MIT](LICENSE) © Diego Meijide · Made by [AGENCIA RSE](https://agenciarse.com/en/studio/), a small WordPress and web studio from A Coruña, Spain.
+[MIT](LICENSE) © Diego Meijide · Made by [AGENCIA RSE](https://agenciarse.com/en/studio/) in A Coruña, Spain.

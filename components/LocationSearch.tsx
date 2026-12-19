@@ -43,28 +43,29 @@ export const LocationSearch: React.FC<LocationSearchProps> = ({ onSelectCity }) 
   }, []);
 
   const handleSelect = (city: City) => {
+    containerRef.current?.querySelector('input')?.blur();
     onSelectCity(city);
     setQuery('');
     setIsOpen(false);
   };
 
   return (
-    <div ref={containerRef} className="relative w-full">
+    <div ref={containerRef} className="relative w-full"
+      onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setIsOpen(false); }}
+      onKeyDown={e => { if (e.key === 'Escape') setIsOpen(false); }}>
       <div className="relative">
         <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-          <Search className="h-4 w-4 text-zinc-500" />
+          <Search className="h-4 w-4 text-muted-foreground" />
         </div>
         <input
           type="text"
           aria-label={t('Search for a city or country...')}
           onKeyDown={e => {
-            if (e.key === 'Escape') setIsOpen(false);
             if (e.key === 'Enter' && isOpen && results.length) {
               handleSelect(results[0]);
-              e.currentTarget.blur();
             }
           }}
-          className="block w-full pl-10 pr-3 py-2.5 border border-zinc-800 rounded-xl leading-5 bg-zinc-900/50 text-zinc-200 placeholder-zinc-500 focus:outline-none focus:bg-zinc-900 focus:ring-1 focus:ring-primary focus:border-primary sm:text-sm transition-all"
+          className="cm-field block w-full pl-10 pr-8 py-2.5 leading-5 sm:text-sm"
           placeholder={t('Search for a city or country...')}
           value={query}
           onChange={(e) => {
@@ -85,19 +86,20 @@ export const LocationSearch: React.FC<LocationSearchProps> = ({ onSelectCity }) 
       </div>
 
       {isOpen && results.length > 0 && (
-        <div className="absolute z-50 mt-1 w-full bg-zinc-900 border border-zinc-800 rounded-xl shadow-xl max-h-60 overflow-auto py-1 text-base sm:text-sm">
+        <div className="cm-popover absolute z-50 mt-1 w-full max-h-[min(15rem,45dvh)] overflow-auto py-1 text-base sm:text-sm">
           {results.map((city) => (
             <button
               key={`${city.name}-${city.country}`}
+              onMouseDown={e => e.preventDefault()}
               onClick={() => handleSelect(city)}
-              className="w-full text-left px-4 py-3 hover:bg-zinc-800 flex items-center gap-3 transition-colors border-b border-zinc-800/50 last:border-0"
+              className="w-full text-left px-4 py-3 hover:bg-secondary focus-visible:bg-secondary focus-visible:-outline-offset-2 flex items-center gap-3 transition-colors border-b border-white/10 last:border-0"
             >
-              <div className="p-1.5 bg-zinc-800 rounded-full text-zinc-400">
+              <div className="p-1.5 bg-secondary rounded-full text-primary">
                 <MapPin className="h-3.5 w-3.5" />
               </div>
               <div className="flex flex-col">
                 <span className="font-medium text-zinc-200">{localizePlace(city.name)}</span>
-                <span className="text-xs text-zinc-500">{localizePlace(city.country)} • {localizePlace(city.timezone?.split('/').pop()?.replace(/_/g, ' ') ?? '')}</span>
+                <span className="text-xs text-muted-foreground">{localizePlace(city.country)} • {localizePlace(city.timezone?.split('/').pop()?.replace(/_/g, ' ') ?? '')}</span>
               </div>
             </button>
           ))}
@@ -105,7 +107,7 @@ export const LocationSearch: React.FC<LocationSearchProps> = ({ onSelectCity }) 
       )}
       
       {isOpen && query.trim().length >= 2 && results.length === 0 && (
-        <div className="absolute z-50 mt-1 w-full bg-zinc-900 border border-zinc-800 rounded-xl shadow-xl py-4 text-center text-sm text-zinc-500">
+        <div className="cm-popover absolute z-50 mt-1 w-full py-4 text-center text-sm text-muted-foreground">
           {t('No locations found')}
         </div>
       )}

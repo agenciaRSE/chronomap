@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#09090b" />
+    <meta name="theme-color" content="#030405" />
 
     <title>Mapa de Husos Horarios Interactivo — Hora Actual en Cada Zona | ChronoMap</title>
     <meta name="description" content="Mapa de husos horarios interactivo con la hora actual en cada offset UTC, de UTC−12 a UTC+14. Consulta la hora local en vivo de las principales ciudades y compara zonas horarias de todo el mundo." />
@@ -66,46 +66,39 @@
       }
     </script>
   </head>
-  <body class="min-h-screen antialiased relative overflow-x-hidden selection:bg-blue-500/30 selection:text-white">
-    <header class="sticky top-0 z-40 w-full border-b border-white/5 bg-[#09090b]/85 backdrop-blur-md">
-      <nav class="max-w-5xl mx-auto flex items-center justify-between gap-4 px-4 sm:px-6 h-14">
-        <a href="/es" class="inline-flex items-center gap-2 group shrink-0" aria-label="Inicio de ChronoMap">
-          <span class="relative w-6 h-6 flex items-center justify-center shrink-0">
-            <span class="absolute inset-0 rounded-full border-[1.5px] border-zinc-700/50 animate-[spin_12s_linear_infinite]"></span>
-            <span class="absolute inset-1 rounded-full border-[1.5px] border-blue-500/80 border-t-transparent animate-[spin_8s_linear_infinite_reverse]"></span>
-            <span class="w-1.5 h-1.5 rounded-full bg-blue-500 drop-shadow-[0_0_5px_rgba(59,130,246,0.9)]"></span>
-          </span>
-          <span class="text-[15px] font-semibold tracking-tight text-white group-hover:text-blue-400 transition-colors">ChronoMap</span>
-        </a>
-        <div class="flex items-center gap-x-4 sm:gap-x-5 text-[13px] text-zinc-400">
-          <a href="/es/time-zone-map" class="hover:text-white transition-colors whitespace-nowrap">Husos horarios</a>
-          <a href="/es/time-zone-converter" class="hover:text-white transition-colors whitespace-nowrap hidden sm:inline">Conversor</a>
-          <a href="/es/meeting-planner" class="hover:text-white transition-colors whitespace-nowrap hidden sm:inline">Planificador</a>
-          <a href="/es/flight-time-calculator" class="hover:text-white transition-colors whitespace-nowrap hidden md:inline">Vuelos</a>
-          <a href="/es/jet-lag-calculator" class="hover:text-white transition-colors whitespace-nowrap hidden lg:inline">Jet lag</a>
-          <a href="/es/flight-route-map" class="hover:text-white transition-colors whitespace-nowrap hidden lg:inline">Ruta</a>
-          <a href="/time-zone-map" hreflang="en" class="text-zinc-500 hover:text-white transition-colors border-l border-white/10 pl-4">EN</a>
+  <body class="min-h-screen relative">
+    <header class="site-header">
+      <nav>
+        <a href="/es" class="cm-brand" aria-label="Inicio de ChronoMap">ChronoMap</a>
+        <div class="site-links">
+          <a href="/es/time-zone-map" aria-current="page">Husos horarios</a>
+          <a href="/es/time-zone-converter">Conversor</a>
+          <a href="/es/meeting-planner">Planificador</a>
+          <a href="/es/flight-time-calculator">Vuelos</a>
+          <a href="/es/jet-lag-calculator">Jet lag</a>
+          <a href="/es/flight-route-map">Ruta</a>
         </div>
+        <a href="/time-zone-map" hreflang="en" class="cm-button">EN</a>
       </nav>
     </header>
-    <main class="relative z-10 flex flex-col items-center px-4 sm:px-6 pt-10 pb-28">
+    <main class="relative z-10 flex flex-col items-center px-4 sm:px-6 pt-10 pb-14">
 
-      <header class="max-w-3xl w-full text-center flex flex-col items-center mb-14 reveal">
-        <h1 class="text-4xl sm:text-5xl md:text-[56px] leading-[1.08] font-semibold tracking-tight text-shimmer mb-5">Mapa de Husos Horarios Interactivo</h1>
-        <p class="text-base sm:text-lg text-zinc-400 leading-relaxed max-w-2xl">Consulta la hora actual en cada zona horaria, de UTC−12 a UTC+14. Horas locales en vivo de las principales ciudades y un mapa mundial interactivo con globo 3D en la <a href="/es" class="text-blue-400 hover:text-blue-300 transition-colors">página principal de ChronoMap</a>.</p>
+      <header class="max-w-3xl w-full text-center flex flex-col items-center mb-14">
+        <h1 class="mb-5">Mapa de Husos Horarios Interactivo</h1>
+        <p class="max-w-2xl">Consulta la hora actual en cada zona horaria, de UTC−12 a UTC+14. Horas locales en vivo de las principales ciudades y un mapa mundial interactivo con globo 3D en la <a href="/es" class="text-blue-400 hover:text-blue-300 transition-colors">página principal de ChronoMap</a>.</p>
       </header>
 
-      <div class="w-full max-w-5xl mx-auto mb-20 reveal" style="animation-delay:.1s" id="tzmap-app">
+      <div class="w-full max-w-5xl mx-auto mb-20" id="tzmap-app">
         <div class="glass-panel rounded-2xl p-8 text-center text-zinc-500">Cargando los relojes en vivo… La referencia completa de offsets UTC está más abajo.</div>
       </div>
 
-      <section class="max-w-3xl w-full mx-auto mb-20 reveal">
+      <section class="max-w-3xl w-full mx-auto mb-20">
         <div class="text-center mb-8">
-          <h2 class="text-3xl font-semibold tracking-tight text-white mb-2">Zonas horarias por offset UTC</h2>
+          <h2 id="reference-heading" class="text-3xl font-semibold tracking-tight text-white mb-2">Zonas horarias por offset UTC</h2>
           <p class="text-zinc-400 text-sm sm:text-base">Cada offset respecto al Tiempo Universal Coordinado, con ubicaciones de ejemplo.</p>
         </div>
         <div class="glass-panel rounded-xl overflow-hidden relative glow-line">
-          <div class="overflow-x-auto">
+          <div class="overflow-x-auto" role="region" aria-labelledby="reference-heading" tabindex="0">
             <table class="w-full text-left border-collapse min-w-[560px] text-sm">
               <thead>
                 <tr class="bg-white/[0.02] border-b border-white/10 text-[11px] font-medium text-zinc-500 uppercase tracking-wider">
@@ -150,7 +143,7 @@
         </div>
       </section>
 
-      <section class="max-w-5xl w-full mx-auto grid grid-cols-1 lg:grid-cols-2 gap-6 mb-16 reveal">
+      <section class="max-w-5xl w-full mx-auto grid grid-cols-1 lg:grid-cols-2 gap-6 mb-16">
         <div class="glass-panel rounded-2xl p-6 sm:p-8 relative overflow-hidden">
           <div class="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-transparent pointer-events-none"></div>
           <h2 class="text-xl font-semibold text-white flex items-center gap-3 mb-8 relative z-10">
@@ -199,16 +192,9 @@
         </div>
       </section>
 
-      <footer class="w-full text-center mt-6 reveal">
+      <footer class="w-full text-center mt-6">
         <div class="flex flex-col items-center gap-5">
-          <a href="/es" class="inline-flex items-center gap-2 group">
-            <span class="relative w-6 h-6 flex items-center justify-center shrink-0">
-              <span class="absolute inset-0 rounded-full border border-zinc-700"></span>
-              <span class="absolute inset-0.5 rounded-full border border-blue-500/60 border-t-transparent"></span>
-              <span class="w-1 h-1 rounded-full bg-white/50"></span>
-            </span>
-            <span class="text-sm font-medium text-zinc-400 group-hover:text-zinc-200 transition-colors">ChronoMap</span>
-          </a>
+          <a href="/es" class="cm-brand">ChronoMap</a>
           <p class="text-xs text-zinc-500 max-w-sm">El mapa del reloj mundial interactivo — compara husos horarios en un mapa 2D o un globo 3D.</p>
           <nav class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[13px] text-zinc-500">
             <a href="/es" class="hover:text-zinc-300 transition-colors">Reloj mundial</a>

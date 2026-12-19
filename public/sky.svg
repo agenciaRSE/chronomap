@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 540" fill="none">
+  <defs>
+    <linearGradient id="orbit">
+      <stop stop-color="#b9ddff" stop-opacity=".36"/>
+      <stop offset=".34" stop-color="#9bcfff" stop-opacity="0"/>
+      <stop offset=".66" stop-color="#9bcfff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#b9ddff" stop-opacity=".36"/>
+    </linearGradient>
+    <radialGradient id="light">
+      <stop stop-color="#fff"/>
+      <stop offset=".22" stop-color="#a4d5ff" stop-opacity=".6"/>
+      <stop offset="1" stop-color="#65bfff" stop-opacity="0"/>
+    </radialGradient>
+    <g id="point">
+      <circle r="13" fill="url(#light)"/>
+      <circle r="2" fill="#f1f6ff"/>
+    </g>
+  </defs>
+  <g stroke="url(#orbit)" stroke-width=".8">
+    <path d="M-50 358Q720 -52 1490 358"/>
+    <path d="M-50 419Q720 -113 1490 419" opacity=".4"/>
+    <path d="M-50 126Q490 510 1490 58" opacity=".5"/>
+  </g>
+  <use href="#point" x="142.5" y="268.3"/>
+  <use href="#point" x="1220.5" y="239.6"/>
+</svg>

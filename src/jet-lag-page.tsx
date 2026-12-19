@@ -5,8 +5,7 @@ import { offsetMin } from './lib/tz';
 import { CityPicker, CITIES, cityLabel, type Endpoint } from './lib/city-picker';
 import { dailyPlan, estimate, preFlightBedtimes } from './lib/jetlag';
 import { isES, t } from './lib/i18n';
-import './lib/analytics';
-import './page.css';
+import './page';
 
 // Jet-lag estimator for /jet-lag-calculator: time zones crossed, direction, recovery
 // days and a day-by-day plan. Rates and advice follow the CDC Yellow Book (see lib/jetlag.ts).
@@ -54,18 +53,17 @@ const JetLag: React.FC = () => {
         t('Melatonin only helps at the right time, and the wrong time can make things worse. Ask a doctor before using it.'),
       ];
 
-  const panelHeading = 'text-xs font-semibold uppercase tracking-wider text-blue-400 mb-3';
+  const panelHeading = 'cm-label text-primary mb-3';
 
   return (
     <div className="glass-panel rounded-2xl overflow-hidden relative glow-line isolate">
-      <div className="absolute top-0 right-1/4 w-96 h-96 bg-blue-500/5 rounded-full blur-[100px] pointer-events-none" />
       <div className="p-4 sm:p-6 grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-end gap-4 relative">
         <CityPicker value={from} onChange={setFrom} label={t('From')} />
         <ArrowRight className="w-5 h-5 text-zinc-600 hidden sm:block mb-2.5 mx-auto" />
         <CityPicker value={to} onChange={setTo} label={t('To')} />
       </div>
 
-      <div className="px-5 py-6 border-t border-white/5 relative text-center">
+      <div className="clock-result p-5 mx-4 mb-4 sm:mx-6 sm:mb-6 relative text-center">
         {crossed === 0 ? (
           <div className="text-2xl font-medium text-emerald-300">{t('No time-zone change')}</div>
         ) : (
@@ -94,8 +92,7 @@ const JetLag: React.FC = () => {
               type="time"
               value={bedtime}
               onChange={(e) => setBedtime(e.target.value)}
-              className="bg-zinc-800/60 text-zinc-100 border border-white/10 rounded-lg px-3 py-2 font-mono text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
-              style={{ colorScheme: 'dark' }}
+              className="cm-field px-3 py-2 font-mono text-sm"
             />
           </label>
 

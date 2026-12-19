@@ -1,0 +1,38 @@
+/* The published snippet gives the clock a transparent 340 × 150 viewport. */
+.embed-frame #embed-app {
+  display: flex;
+  align-items: center;
+  min-height: 100dvh;
+  padding: 8px;
+}
+
+.widget-clock {
+  container-type: inline-size;
+  width: min(100%, 320px);
+  margin-inline: auto;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: linear-gradient(165deg, var(--color-secondary), var(--color-card) 75%);
+  color: var(--color-muted-foreground);
+  font-family: var(--font-mono);
+}
+
+.widget-clock time {
+  color: var(--color-foreground);
+  font-size: clamp(20px, 19cqi, 44px);
+}
+
+.widget-clock :is(div[title], a) { color: var(--color-primary); }
+
+.widget-clock[data-theme="light"] {
+  --color-secondary: #fff;
+  --color-card: #edf4ff;
+  --color-foreground: #0a1018;
+  --color-muted-foreground: #40536a;
+  --color-primary: #235689;
+  --color-border: #0a101829;
+  color-scheme: light;
+}
+
+.widget-clock[data-theme="light"] img { filter: invert(1) hue-rotate(180deg); }

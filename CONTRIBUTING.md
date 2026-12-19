@@ -23,6 +23,11 @@ Thanks for wanting to help! ChronoMap is small and friendly: every contribution 
 
 4. Open a pull request explaining **what** changes and **why**. Screenshots help a lot for anything visual.
 
+## Design and releases
+
+- Use the shared tokens and controls in `src/theme.css`. Map layout belongs in `src/index.css` and scrolling tool layouts in `src/page.css`.
+- The version comes from `package.json`. Update it together with the lockfile and prepend the release to [CHANGELOG.md](CHANGELOG.md), using a heading like `## v4.0.0 · 2026-12-19` and a list of `- **Topic** Description` items. The About dialog reads the file directly. Add Spanish translations of the new topics in `components/AboutModal.tsx`.
+
 ## Guidelines
 
 - Keep it **client-side and private**: no accounts, no trackers, no new third-party scripts. The Content Security Policy in `public/_headers` will block them anyway.

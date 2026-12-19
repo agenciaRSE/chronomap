@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect, useCallback, useRef, Suspense, lazy } from 'react';
+import { version } from './package.json';
 import { SuggestedCities } from './components/SuggestedCities';
 import { NewsTicker } from './components/NewsTicker';
 import { inAndroidApp } from './src/lib/androidApp';
@@ -9,7 +10,7 @@ import { AnimatedLogo } from './components/AnimatedLogo';
 const MapChart = lazy(() => import('./components/MapChart').then((m) => ({ default: m.MapChart })));
 import type { MapView } from './components/MapChart';
 import { DiscordGenerator } from './components/DiscordGenerator';
-import { AboutModal } from './components/AboutModal';
+const AboutModal = lazy(() => import('./components/AboutModal').then(m => ({ default: m.AboutModal })));
 import { TimeScrubber } from './components/TimeScrubber';
 import { LocationSearch } from './components/LocationSearch';
 import { Reminders } from './components/Reminders';
@@ -19,7 +20,7 @@ import { addHours, addMinutes, addDays, addWeeks, addMonths } from 'date-fns';
 import { format, formatInTimeZone } from 'date-fns-tz';
 import tzlookup from 'tz-lookup';
 import { animate } from 'motion/react';
-import { Play, Pause, RotateCcw, ChevronLeft, ChevronRight, Share2, Calendar, Check, X, Clock, History, Zap, Info, Pin, ChevronUp, ChevronDown, List, Map as MapIcon, Trash2, Menu, Link2 } from 'lucide-react';
+import { Play, Pause, RotateCcw, ChevronLeft, ChevronRight, Share2, Check, X, Clock, History, Info, Pin, ChevronUp, ChevronDown, List, Map as MapIcon, Trash2, Menu, Link2 } from 'lucide-react';
 import { localizePlace } from './src/lib/placeNames';
 
 // Configuration for time steps
@@ -104,12 +105,11 @@ const NAV_LINKS: { href: string; label: string }[] = [
 // EN/ES switch. The app island is shared by / and /es, so it links to the other
 // locale based on the current path. hreflang tags do the SEO pairing.
 const LangSwitch: React.FC = () => {
-  const isES = window.location.pathname.startsWith('/es');
   return (
     <a
       href={isES ? '/' : '/es'}
-      aria-label={isES ? 'Switch to English' : 'Cambiar a español'}
-      className="flex items-center px-3 py-2.5 text-xs font-medium bg-zinc-900/50 hover:bg-zinc-800 border border-zinc-800 hover:border-zinc-700 rounded-xl text-zinc-400 hover:text-white transition-all"
+      aria-label={isES ? 'EN · Switch to English' : 'ES · Cambiar a español'}
+      className="cm-button font-mono text-xs"
     >
       {isES ? 'EN' : 'ES'}
     </a>
@@ -130,7 +130,7 @@ const SiteMenu: React.FC = () => {
     const fit = () => {
       const top = ref.current?.getBoundingClientRect().top ?? 0;
       const headerBottom = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0;
-      setMaxH(Math.max(160, top - headerBottom - 16));
+      setMaxH(Math.max(80, top - headerBottom - 16));
     };
     fit();
     document.addEventListener('mousedown', onDoc);
@@ -142,12 +142,19 @@ const SiteMenu: React.FC = () => {
   }, [open]);
 
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className="relative" onKeyDown={event => {
+      if (event.key === 'Escape' && open) {
+        setOpen(false);
+        ref.current?.querySelector('button')?.focus();
+      }
+    }} onBlur={event => {
+      if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+    }}>
       <button
         onClick={() => setOpen((o) => !o)}
         aria-label={t('Explore pages')}
         aria-expanded={open}
-        className="flex items-center gap-2 px-3 py-2.5 bg-zinc-900/50 hover:bg-zinc-800 border border-zinc-800 hover:border-zinc-700 rounded-xl text-zinc-400 hover:text-white transition-all"
+        className="cm-button explore-trigger"
       >
         <Menu className="w-4 h-4" />
         <span className="text-xs font-medium hidden lg:inline">{t('Explore')}</span>
@@ -155,7 +162,7 @@ const SiteMenu: React.FC = () => {
       <nav
         aria-label={t('ChronoMap pages')}
         style={{ maxHeight: maxH }}
-        className={`absolute bottom-full right-0 mb-2 w-56 bg-zinc-900/95 backdrop-blur-md border border-zinc-800 rounded-xl shadow-2xl overflow-y-auto overscroll-contain py-1 z-50 transition-all duration-200 ${
+        className={`cm-popover absolute bottom-full right-0 mb-2 w-64 max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain p-1.5 z-50 transition-opacity ${
           open ? 'opacity-100 visible translate-y-0' : 'opacity-0 invisible translate-y-1 pointer-events-none'
         }`}
       >
@@ -164,7 +171,7 @@ const SiteMenu: React.FC = () => {
           <a
             key={l.href}
             href={l.href}
-            className="block px-4 py-2.5 text-sm text-zinc-300 hover:bg-zinc-800 hover:text-white transition-colors"
+            className="block rounded-lg px-3 py-2.5 text-sm text-slate-300 hover:bg-secondary focus-visible:bg-secondary focus-visible:-outline-offset-2 hover:text-white transition-colors"
           >
             {l.label}
           </a>
@@ -427,7 +434,7 @@ const App: React.FC = () => {
     const targetMs = targetTime.getTime();
 
     timeAnimationRef.current = animate(startMs, targetMs, {
-      duration: 0.6,
+      duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 0.6,
       ease: [0.22, 1, 0.36, 1], // quintic bezier
       onUpdate: (latest) => {
         setTimeState(prev => ({
@@ -497,119 +504,83 @@ const App: React.FC = () => {
     return formatInTimeZone(time, loc.timezone || 'UTC', fmt, { locale: dateLocale });
   };
 
-  // Calculate offset for display in header
-  const getOffsetDisplay = () => {
-    const diffMins = Math.round((timeState.current.getTime() - realTime.getTime()) / 60000);
-    const absMins = Math.abs(diffMins);
-    const hours = Math.floor(absMins / 60);
-    const mins = absMins % 60;
-    
-    if (absMins < 1 && isPaused) return { text: t('Paused'), color: 'text-amber-400', bg: 'bg-amber-500/10' };
-    if (absMins < 1) return { text: t('LIVE'), color: 'text-green-500', bg: 'bg-green-500/10' };
-
-    const isFuture = diffMins > 0;
-    const sign = isFuture ? '+' : '-';
-    const text = `${sign}${hours}h ${mins > 0 ? `${mins}m` : ''} (${isFuture ? t('Future') : t('Past')})`;
-    
-    if (isFuture) return { text, color: 'text-blue-400', bg: 'bg-blue-500/10' };
-    return { text, color: 'text-amber-500', bg: 'bg-amber-500/10' };
-  };
-
-  const offsetInfo = getOffsetDisplay();
+  const delta = Math.round((timeState.current.getTime() - realTime.getTime()) / 60000);
+  const isLive = timeState.mode === 'live' && !isPaused;
+  const direction = delta > 0 ? t('Future') : t('Past');
+  const hours = Math.floor(Math.abs(delta) / 60);
+  const mins = Math.abs(delta) % 60;
+  const offset = [hours && `${hours}h`, mins && `${mins}m`].filter(Boolean).join(' ');
+  const status = isLive ? 'live' : delta ? (delta > 0 ? 'future' : 'past') : isPaused ? 'paused' : 'custom';
 
   return (
-    <div className={`clock-app flex flex-col h-[100dvh] text-foreground font-sans overflow-hidden selection:bg-primary/30 relative bg-black ${inAndroidApp ? '' : 'titlebar-offset'}`}>
-      {/* No news in the Android app, so it needs no space reserved for the bar either. */}
+    <div className={`clock-app flex flex-col h-[100dvh] overflow-hidden relative ${inAndroidApp ? '' : 'titlebar-offset'}`}>
       {!inAndroidApp && <NewsTicker />}
-      
-      {/* Header */}
-      <header className="relative flex-none h-24 border-b border-zinc-800 flex items-center justify-between px-4 md:px-6 bg-black/80 backdrop-blur-md z-40">
-        <div className="flex flex-col md:flex-row items-start md:items-center gap-2 md:gap-3">
-          <div className="flex items-center gap-2">
-            <AnimatedLogo className="w-10 h-10 md:w-12 md:h-12" />
 
-            <button
-              onClick={() => setShowAbout(true)}
-              className="flex md:hidden items-center justify-center w-9 h-9 text-zinc-400 hover:text-white bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 hover:border-zinc-600 rounded-md transition-all"
-              title={t('About & Changelog')}
-              aria-label={t('About ChronoMap')}
-            >
-              <Info className="w-4 h-4" />
+      <header className="clock-header">
+        <div className="clock-brand">
+          <div className="flex items-center gap-1">
+            <AnimatedLogo className="size-9 md:size-12" />
+            <button type="button" className="cm-button cm-icon md:hidden" onClick={() => setShowAbout(true)}
+              title={t('About & Changelog')} aria-label={t('About ChronoMap')}>
+              <Info size={16} />
             </button>
           </div>
-
-          {/* Mobile list toggle sits under the logo so it clears the centered clock */}
-          <button
-            onClick={() => setIsMobileListOpen(!isMobileListOpen)}
-            className={`flex md:hidden items-center gap-1.5 px-2 h-9 rounded-md text-[10px] font-bold uppercase tracking-wider border transition-all ${isMobileListOpen ? 'bg-blue-500/10 text-blue-400 border-blue-500/30' : 'bg-zinc-900 text-zinc-400 border-zinc-800'}`}
-          >
-            {isMobileListOpen ? <MapIcon className="w-3 h-3" /> : <List className="w-3 h-3" />}
-            <span>{isMobileListOpen ? t('Map') : t('List')}</span>
-          </button>
-
-          <div className="hidden md:block">
+          <div className="clock-wordmark sr-only md:not-sr-only">
             <div className="flex items-center gap-2">
-              <h1 className="font-bold text-xl tracking-tight leading-none">ChronoMap</h1>
+              <h1 className="text-xl font-bold tracking-tight leading-tight">ChronoMap</h1>
+              <span className="font-mono text-[10px] text-primary">v{version}</span>
             </div>
-            <span className="text-xs text-zinc-400">{t('World Clock & Time Zone Map')}</span>
+            <p className="mt-1 text-xs text-muted-foreground">{t('World Clock & Time Zone Map')}</p>
           </div>
+          <button type="button" className="cm-button list-switch md:hidden" aria-expanded={isMobileListOpen}
+            aria-controls="locations" onClick={() => setIsMobileListOpen(!isMobileListOpen)}>
+            {isMobileListOpen ? <MapIcon size={15} /> : <List size={15} />}
+            {isMobileListOpen ? t('Map') : t('List')}
+          </button>
         </div>
-        
-        {/* Central Time Display */}
-        <div className="flex flex-col items-center justify-center absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-           
-           <div className={`mb-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-widest flex items-center gap-1.5 ${offsetInfo.bg} ${offsetInfo.color} border border-white/5`}>
-              {timeState.mode === 'live' ? <Zap className="w-3 h-3 fill-current" /> : <History className="w-3 h-3" />}
-              {offsetInfo.text}
-           </div>
 
-           <div className="flex items-baseline gap-3">
-              <div className={`max-[374px]:text-3xl text-4xl md:text-[42px] font-mono font-medium tabular-nums tracking-tighter leading-none ${timeState.mode === 'live' ? 'text-white' : offsetInfo.color} drop-shadow-2xl`}>
-                {formattedTime}
-              </div>
-           </div>
-           
-           <div className="text-[11px] text-zinc-400 font-medium tracking-wide mt-1 uppercase">
-              {formattedDate}
-           </div>
+        <div className="clock-readout" data-status={status}>
+          <div className="clock-status cm-label">
+            {isLive ? <><span className="live-dot" />{t('LIVE')}</> : (
+              <>
+                {isPaused ? <Pause size={10} fill="currentColor" /> : <History size={12} />}
+                {delta ? (
+                  <span title={direction}>{delta > 0 ? '+' : '−'}{offset}<span className="hidden md:inline"> · {direction}</span></span>
+                ) : isPaused ? t('Paused') : t('Custom time')}
+              </>
+            )}
+          </div>
+          <time className="clock-time" dateTime={timeState.current.toISOString()}>
+            {formattedTime.slice(0, 5)}<span>{formattedTime.slice(5)}</span>
+          </time>
+          <div className="clock-date">{formattedDate}</div>
         </div>
-        
-        {/* Right Actions */}
-        <div className="flex flex-col items-end gap-1">
-           <div className="flex items-center gap-2 mb-1 text-zinc-500">
-              <Clock className="w-3 h-3" />
-              <span className="text-[10px] uppercase tracking-wider font-bold">{t('Local Time')}</span>
-           </div>
-           <div className="text-sm font-mono text-zinc-400 tabular-nums">
-             {format(realTime, 'HH:mm:ss')}
-           </div>
-           
-           <div className="flex items-center gap-2 mt-1">
-             <button 
-               onClick={() => setShowAbout(true)}
-               className="hidden md:flex items-center justify-center p-1.5 text-zinc-400 hover:text-white bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 hover:border-zinc-600 rounded-md transition-all"
-               title={t('About & Changelog')}
-               aria-label={t('About ChronoMap')}
-             >
-               <Info className="w-3 h-3" />
-             </button>
-             <button
-                onClick={handleShareView}
-                title={t('Copy a link to this view')}
-                aria-label={t('Share this view')}
-                className="flex items-center justify-center w-9 h-9 md:w-auto md:h-auto md:p-1.5 text-zinc-400 hover:text-white bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 hover:border-zinc-600 rounded-md transition-all"
-              >
-                {shareCopied ? <Check className="w-4 h-4 md:w-3 md:h-3 text-green-500" /> : <Link2 className="w-4 h-4 md:w-3 md:h-3" />}
-              </button>
-             <Reminders />
-             <button
-                onClick={() => setShowDiscordGen(true)} aria-label={t('Share Timestamp')}
-                className="hidden md:flex items-center justify-center gap-2 px-3 py-1.5 text-xs font-medium bg-slate-100 hover:bg-white text-black rounded-lg transition-colors group h-9"
-              >
-                <Share2 className="w-3 h-3 transition-colors shrink-0" />
-                <span className="text-center leading-tight">{t('Share Timestamp')}</span>
-              </button>
-           </div>
+
+        <div className="clock-actions">
+          <div className="local-clock">
+            <div className="cm-label flex items-center justify-end gap-1.5">
+              <Clock size={12} />{t('Local Time')}
+            </div>
+            <time className="font-mono tabular-nums">{format(realTime, 'HH:mm:ss')}</time>
+          </div>
+          <div className="header-buttons cm-toolbar">
+            <button type="button" onClick={() => setShowAbout(true)} className="cm-button cm-icon hidden md:flex"
+              title={t('About & Changelog')} aria-label={t('About ChronoMap')}>
+              <Info size={16} />
+            </button>
+            <button type="button" onClick={handleShareView} className="cm-button cm-icon"
+              title={shareCopied ? t('Link copied') : t('Copy a link to this view')}
+              aria-label={shareCopied ? t('Link copied') : t('Share this view')}>
+              {shareCopied ? <Check size={16} className="text-emerald-300" /> : <Link2 size={16} />}
+            </button>
+            <Reminders />
+          </div>
+          <button type="button" onClick={() => setShowDiscordGen(true)}
+            aria-label={t('Share Timestamp')} title={t('Share Timestamp')}
+            className="cm-button cm-primary share-timestamp hidden md:flex">
+            <Share2 size={15} />
+            <span>{t('Share Timestamp')}</span>
+          </button>
         </div>
       </header>
 
@@ -617,21 +588,21 @@ const App: React.FC = () => {
       <main className="flex-1 relative overflow-hidden flex flex-col md:flex-row">
         
         {/* Mobile-only Search Header */}
-        <div className="mobile-search md:hidden px-4 py-2 border-b border-zinc-800/50 bg-black/80 backdrop-blur-md z-20">
+        <div className="mobile-search md:hidden px-3 py-2 border-b border-border bg-card z-20">
           <LocationSearch onSelectCity={handleCitySelect} />
         </div>
         
         {/* Main content wrapper */}
         <div className="flex-1 relative flex overflow-hidden">
           {/* Sidebar */}
-          <div data-open={isMobileListOpen} className={`location-panel absolute md:relative z-10 h-full w-full md:w-72 lg:w-80 flex flex-col pointer-events-none md:pointer-events-auto md:border-r border-zinc-800/50 md:bg-black/20 md:backdrop-blur-lg transition-transform duration-300 ease-in-out ${isMobileListOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}>
+          <div id="locations" data-open={isMobileListOpen} className={`location-panel absolute md:relative z-10 h-full w-full md:w-72 lg:w-80 flex flex-col pointer-events-none md:pointer-events-auto md:border-r border-border transition-transform duration-300 ease-in-out ${isMobileListOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}>
             
             {/* Desktop-only Search Header */}
-            <div className="hidden md:block relative z-50 p-4 border-b border-zinc-800/50 bg-black/80 backdrop-blur-md pointer-events-auto">
+            <div className="hidden md:block relative z-50 p-4 border-b border-white/10 pointer-events-auto">
               <LocationSearch onSelectCity={handleCitySelect} />
               
               <div className="flex items-center justify-between mt-3 px-1">
-                <span className="text-[10px] text-zinc-500 uppercase tracking-wider font-bold">
+                <span className="cm-label text-[10px]">
                   {locations.length} {locations.length === 1 ? t('Location') : t('Locations')}
                 </span>
                 {locations.some(l => !l.isPinned) && (
@@ -645,17 +616,17 @@ const App: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex-1 p-4 overflow-y-auto space-y-3 custom-scrollbar pb-20 md:pb-4 bg-black/50 md:bg-transparent backdrop-blur-md md:backdrop-blur-none pointer-events-auto">
+            <div className="flex-1 p-4 overflow-y-auto space-y-3 custom-scrollbar pointer-events-auto">
               {locations.length === 0 && (
                 <SuggestedCities minute={Math.floor(timeState.current.getTime() / 60000)} onSelect={handleCitySelect} />
               )}
 
               {locations.map(loc => (
-                <div key={loc.id} className={`pointer-events-auto group bg-zinc-900/80 backdrop-blur-md border ${loc.isPinned ? 'border-blue-500/30' : 'border-zinc-800/50'} hover:border-zinc-700 p-4 rounded-xl transition-all duration-200 relative shadow-lg`}>
-                    <div className={`absolute top-2 right-2 flex items-center gap-1 transition-all bg-black/20 backdrop-blur-sm rounded-lg p-0.5 ${loc.isPinned ? 'opacity-100' : 'opacity-100 md:opacity-0 group-hover:opacity-100'}`}>
+                <div key={loc.id} className="location-card group" data-pinned={loc.isPinned}>
+                    <div className={`location-options absolute top-2 right-2 flex items-center gap-1 transition-opacity rounded-lg p-0.5 ${loc.isPinned ? 'opacity-100' : 'opacity-100 md:opacity-0 group-hover:opacity-100'}`}>
                       <button 
                         onClick={() => togglePin(loc.id)}
-                        className={`p-1.5 rounded-md transition-all ${loc.isPinned ? 'text-blue-500 hover:text-blue-400 bg-blue-500/10' : 'text-zinc-500 hover:text-zinc-300 hover:bg-zinc-700/50'}`}
+                        className={`p-1.5 rounded-md transition-all ${loc.isPinned ? 'text-primary hover:text-ice bg-primary/10' : 'text-muted-foreground hover:text-zinc-300 hover:bg-zinc-700/50'}`}
                         title={loc.isPinned ? t('Unpin Location') : t('Pin Location')}
                         aria-label={loc.isPinned ? t('Unpin Location') : t('Pin Location')}
                       >
@@ -664,7 +635,7 @@ const App: React.FC = () => {
                       <div className="w-[1px] h-4 bg-zinc-700/50 mx-0.5"></div>
                       <button 
                         onClick={() => removeLocation(loc.id)}
-                        className="p-1.5 text-zinc-500 hover:text-red-400 hover:bg-red-400/10 rounded-md transition-all"
+                        className="p-1.5 text-muted-foreground hover:text-red-400 hover:bg-red-400/10 rounded-md transition-all"
                         title={t('Remove Location')}
                         aria-label={t('Remove Location')}
                       >
@@ -673,7 +644,7 @@ const App: React.FC = () => {
                     </div>
                     
                     <div className="flex items-center justify-between mb-1 pr-16">
-                      <span className="text-[9px] font-bold text-primary/80 uppercase tracking-wider truncate max-w-[70%] bg-primary/5 px-1.5 py-0.5 rounded">
+                      <span className="cm-label text-[10px] text-primary truncate">
                         {loc.timezone ? localizePlace(loc.timezone.split('/').pop()!.replace(/_/g, ' ')) : `GMT${loc.lngOffset >= 0 ? '+' : ''}${Math.round(loc.lngOffset)}`}
                       </span>
                     </div>
@@ -682,11 +653,11 @@ const App: React.FC = () => {
                       onClick={() => { setIsMobileListOpen(false); setCenterTarget([loc.lng, loc.lat]); }}>{localizePlace(loc.name)}</button></h2>
                     
                     <div className="flex items-end gap-2 mt-2">
-                      <div className="text-2xl font-mono font-bold text-white tabular-nums leading-none">
+                      <div className="text-2xl font-mono font-medium text-foreground tabular-nums leading-none">
                         {formatLocationTime(loc, timeState.current, 'HH:mm')}
                       </div>
                     </div>
-                    <div className="text-[10px] text-zinc-400 mt-1 font-medium uppercase tracking-wide">
+                    <div className="text-[11px] text-muted-foreground mt-1 font-medium uppercase tracking-wide">
                       {formatLocationTime(loc, timeState.current, isES ? 'd MMM yyyy' : 'MMM d, yyyy')}
                     </div>
                 </div>
@@ -695,7 +666,7 @@ const App: React.FC = () => {
           </div>
 
           <div className="map-frame absolute inset-0 md:relative flex-1 bg-black z-0">
-            <Suspense fallback={<div className="absolute inset-0 flex items-center justify-center text-zinc-600 text-xs font-mono tracking-wider">{isES ? 'Cargando mapa…' : 'Loading map…'}</div>}>
+            <Suspense fallback={<div className="absolute inset-0 flex items-center justify-center text-muted-foreground text-xs font-mono tracking-wider">{isES ? 'Cargando mapa…' : 'Loading map…'}</div>}>
               <MapChart
                 currentTime={timeState.current}
                 onMapClick={handleMapClick}
@@ -710,114 +681,56 @@ const App: React.FC = () => {
         </div>
       </main>
 
-      {/* Footer Controls */}
-      <footer className="flex-none bg-black border-t border-zinc-800 z-30">
-        
-        <TimeScrubber 
+      <footer className="time-bar">
+        <TimeScrubber
           time={timeState.current}
           onChange={handleScrubberChange}
           onInteractionStart={() => setIsScrubbing(true)}
           onInteractionEnd={() => setIsScrubbing(false)}
         />
 
-        <div className="clock-controls max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-center gap-2 px-2 md:px-4 py-2">
-          
-          {/* Left: Time Stepping */}
-          <div className="hidden md:flex items-center justify-start gap-3">
-            <button 
-              onClick={() => handleTimeShift(-1)} 
-              className="p-2.5 bg-zinc-900/50 hover:bg-zinc-800 rounded-xl text-zinc-400 hover:text-white transition-all border border-zinc-800 hover:border-zinc-700 shadow-sm"
-              title={t('Step Back in Time')}
-              aria-label={t('Step Back in Time')}
-            >
-              <ChevronLeft className="w-4 h-4" />
+        <div className="clock-controls">
+          <div className="cm-toolbar time-steps hidden md:flex">
+            <button type="button" className="cm-button cm-icon" onClick={() => handleTimeShift(-1)}
+              title={t('Step Back in Time')} aria-label={t('Step Back in Time')}>
+              <ChevronLeft size={17} />
             </button>
-            
-            <div className="flex flex-col items-center gap-0.5">
-                <button 
-                  onClick={() => changeStep(1)}
-                  disabled={timeStepIndex >= TIME_STEPS.length - 1}
-                  className="text-zinc-600 hover:text-zinc-300 disabled:opacity-30 disabled:cursor-not-allowed"
-                  aria-label={t('Increase time step')}
-                >
-                  <ChevronUp size={14} />
-                </button>
-                
-                <span className="text-[10px] text-zinc-400 font-mono uppercase tracking-wider w-20 text-center select-none">
-                  {t(TIME_STEPS[timeStepIndex].label)}
-                </span>
-                
-                <button 
-                  onClick={() => changeStep(-1)}
-                  disabled={timeStepIndex <= 0}
-                  className="text-zinc-600 hover:text-zinc-300 disabled:opacity-30 disabled:cursor-not-allowed"
-                  aria-label={t('Decrease time step')}
-                >
-                  <ChevronDown size={14} />
-                </button>
+            <span className="step-label">{t(TIME_STEPS[timeStepIndex].label)}</span>
+            <div className="step-arrows">
+              <button type="button" onClick={() => changeStep(1)}
+                disabled={timeStepIndex >= TIME_STEPS.length - 1}
+                title={t('Increase time step')} aria-label={t('Increase time step')}>
+                <ChevronUp size={14} />
+              </button>
+              <button type="button" onClick={() => changeStep(-1)}
+                disabled={timeStepIndex <= 0}
+                title={t('Decrease time step')} aria-label={t('Decrease time step')}>
+                <ChevronDown size={14} />
+              </button>
             </div>
-
-            <button 
-              onClick={() => handleTimeShift(1)} 
-              className="p-2.5 bg-zinc-900/50 hover:bg-zinc-800 rounded-xl text-zinc-400 hover:text-white transition-all border border-zinc-800 hover:border-zinc-700 shadow-sm"
-              title={t('Step Forward in Time')}
-              aria-label={t('Step Forward in Time')}
-            >
-              <ChevronRight className="w-4 h-4" />
+            <button type="button" className="cm-button cm-icon" onClick={() => handleTimeShift(1)}
+              title={t('Step Forward in Time')} aria-label={t('Step Forward in Time')}>
+              <ChevronRight size={17} />
             </button>
           </div>
 
-          {/* Center: Play/Pause, Calendar & Back to Present */}
-          <div className="flex items-center justify-center gap-1 md:gap-3 bg-zinc-900/50 p-1.5 rounded-xl border border-zinc-800/50 shadow-lg w-fit mx-auto md:col-span-1">
-             <button 
-                aria-label={isPaused ? t('Resume') : t('Pause')}
-                onClick={() => setIsPaused(!isPaused)}
-                className={`p-2.5 rounded-lg transition-all flex items-center gap-2 ${isPaused ? 'bg-amber-500/10 text-amber-500 ring-1 ring-amber-500/20' : 'bg-zinc-800 text-zinc-200 hover:bg-zinc-700'}`}
-             >
-                {isPaused ? <Play className="w-4 h-4 fill-current" /> : <Pause className="w-4 h-4 fill-current" />}
-                <span className="hidden md:inline text-xs font-medium pr-1">{isPaused ? t('Resume') : t('Pause')}</span>
-             </button>
-
-             <div className="hidden md:block h-6 w-[1px] bg-zinc-800"></div>
-
-             <div className="flex items-center gap-1">
-                <div className="relative group">
-                    <div className="hidden md:flex absolute inset-y-0 left-0 pl-2.5 items-center pointer-events-none">
-                      <Calendar className="h-3 w-3 text-zinc-500" />
-                    </div>
-                    <input 
-                      type="datetime-local" aria-label={t('Set Date and Time')}
-                      value={format(timeState.current, "yyyy-MM-dd'T'HH:mm")}
-                      onChange={handleCustomDateChange}
-                      className="bg-transparent border-none text-[11px] tracking-tight md:text-xs md:tracking-normal text-zinc-300 focus:ring-0 pl-1 md:pl-8 py-1 w-[201px] md:w-[212px] font-mono cursor-pointer"
-                      style={{ colorScheme: 'dark' }}
-                    />
-                </div>
-             </div>
-
-             <div className="hidden md:block h-6 w-[1px] bg-zinc-800"></div>
-
-             <button 
-                onClick={resetToLive}
-                className={`p-2.5 rounded-lg transition-all flex items-center gap-2 ${
-                  timeState.mode === 'live' && !isPaused
-                    ? 'text-zinc-600 cursor-default' 
-                    : 'bg-blue-500/10 text-blue-400 hover:bg-blue-500/20 border border-blue-500/20 shadow-[0_0_10px_rgba(59,130,246,0.1)]'
-                }`}
-                disabled={timeState.mode === 'live' && !isPaused}
-                aria-label={t('Back to Present')}
-                title={t('Back to Present')}
-             >
-                <RotateCcw className={`w-4 h-4 ${timeState.mode !== 'live' ? 'animate-spin-slow' : ''}`} />
-                <span className="hidden md:inline text-xs font-medium">{t('Live')}</span>
-             </button>
-
-             <div className="md:hidden">
-                <SiteMenu />
-             </div>
+          <div className="cm-toolbar time-playback">
+            <button type="button" className="cm-button cm-primary play-toggle"
+              aria-label={isPaused ? t('Resume') : t('Pause')} title={isPaused ? t('Resume') : t('Pause')}
+              onClick={() => setIsPaused(!isPaused)}>
+              {isPaused ? <Play size={15} fill="currentColor" /> : <Pause size={15} fill="currentColor" />}
+              <span>{isPaused ? t('Resume') : t('Pause')}</span>
+            </button>
+            <input type="datetime-local" className="date-picker" aria-label={t('Set Date and Time')}
+              value={format(timeState.current, "yyyy-MM-dd'T'HH:mm")} onChange={handleCustomDateChange} />
+            <button type="button" className="cm-button live-toggle" onClick={resetToLive}
+              disabled={isLive} aria-label={`${t('Live')} · ${t('Back to Present')}`} title={t('Back to Present')}>
+              <RotateCcw size={16} />
+              <span>{t('Live')}</span>
+            </button>
+            <div className="md:hidden"><SiteMenu /></div>
           </div>
 
-          {/* Right: language switch + Explore menu (internal links to SEO pages) */}
           <div className="hidden md:flex justify-end items-center gap-2">
             <LangSwitch />
             <SiteMenu />
@@ -825,16 +738,11 @@ const App: React.FC = () => {
         </div>
       </footer>
 
-      {showDiscordGen && (
-        <DiscordGenerator 
-          targetDate={timeState.current}
-          timezone={'UTC'} 
-          onClose={() => setShowDiscordGen(false)}
-        />
-      )}
-      
+      {showDiscordGen && <DiscordGenerator targetDate={timeState.current} onClose={() => setShowDiscordGen(false)} />}
       {showAbout && (
-        <AboutModal onClose={() => setShowAbout(false)} />
+        <Suspense fallback={null}>
+          <AboutModal onClose={() => setShowAbout(false)} />
+        </Suspense>
       )}
     </div>
   );

@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import ReactDOM from 'react-dom/client';
 import { Sun, Moon, Sunrise, Sunset } from 'lucide-react';
-import { t } from './lib/i18n';
-import './lib/analytics';
-import './page.css';
+import { t, isES } from './lib/i18n';
+import { localizePlace } from './lib/placeNames';
+import { timeLabel, part, hourInTz } from './lib/tz';
+import './page';
 
 // Live clock for a /time/{city} page. Reads the target city + IANA time zone
 // (and optional lat/lng for sun times) from the ct-* meta tags the generator writes.
@@ -24,15 +25,6 @@ const REF: { city: string; tz: string }[] = [
   { city: 'Tokyo', tz: 'Asia/Tokyo' },
   { city: 'Sydney', tz: 'Australia/Sydney' },
 ];
-
-const HM: Intl.DateTimeFormatOptions = { hour: '2-digit', minute: '2-digit', hour12: true };
-function part(now: Date, tz: string, opts: Intl.DateTimeFormatOptions, type: string) {
-  return new Intl.DateTimeFormat('en-US', { timeZone: tz, ...opts })
-    .formatToParts(now).find((p) => p.type === type)?.value ?? '';
-}
-function fmt(now: Date, tz: string, opts: Intl.DateTimeFormatOptions) {
-  return new Intl.DateTimeFormat('en-US', { timeZone: tz, ...opts }).format(now);
-}
 
 // Approximate sunrise/sunset for today in the city's calendar (NOAA-style
 // declination + equation of time, ±3 min). Null in polar day/night.
@@ -59,9 +51,9 @@ function sunTimes(now: Date, lat: number, lng: number, tz: string) {
 const SunCard: React.FC<{ now: Date }> = ({ now }) => {
   const s = sunTimes(now, LAT, LNG, TZ);
   if (!s) return null;
-  const hm = (dt: Date) => `${part(dt, TZ, HM, 'hour')}:${part(dt, TZ, HM, 'minute')} ${part(dt, TZ, HM, 'dayPeriod')}`;
+  const hm = (dt: Date) => timeLabel(dt, TZ);
   return (
-    <div className="glass-panel rounded-2xl p-5 grid grid-cols-3 gap-3 text-center">
+    <div className="glass-panel sun-times p-3 sm:p-5 grid grid-cols-3 gap-2 items-end text-center">
       <div>
         <div className="flex items-center justify-center gap-1.5 text-xs uppercase tracking-wider text-zinc-500 mb-1.5"><Sunrise className="w-3.5 h-3.5 text-amber-400" />{t('Sunrise')}</div>
         <div className="font-mono text-sm text-white tabular-nums">{hm(s.rise)}</div>
@@ -85,29 +77,28 @@ const CityClock: React.FC = () => {
     return () => clearInterval(id);
   }, []);
 
-  const timeParts = new Intl.DateTimeFormat('en-US', { timeZone: TZ, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true }).formatToParts(now);
+  const timeParts = new Intl.DateTimeFormat(isES ? 'es-ES' : 'en-US', { timeZone: TZ, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: !isES }).formatToParts(now);
   const g = (t: string) => timeParts.find((p) => p.type === t)?.value ?? '';
   const time = `${g('hour')}:${g('minute')}:${g('second')}`;
   const ampm = g('dayPeriod');
-  const dayDate = fmt(now, TZ, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+  const dayDate = new Intl.DateTimeFormat(isES ? 'es-ES' : 'en-US', { timeZone: TZ, dateStyle: 'full' }).format(now);
   const offset = part(now, TZ, { timeZoneName: 'shortOffset' }, 'timeZoneName');
-  const hour24 = Number(fmt(now, TZ, { hour: 'numeric', hour12: false }));
+  const hour24 = hourInTz(now, TZ);
   const isDay = hour24 >= 6 && hour24 < 18;
 
   const refs = REF.filter((r) => r.tz !== TZ).slice(0, 6);
 
   return (
     <div className="space-y-4">
-      <div className="glass-panel rounded-2xl p-8 relative overflow-hidden glow-line text-center isolate">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-96 h-64 bg-blue-500/10 rounded-full blur-[90px] pointer-events-none" />
+      <div className="glass-panel px-3 py-7 sm:p-8 relative glow-line text-center">
         <div className="relative">
           <div className="flex items-center justify-center gap-2 text-xs uppercase tracking-wider text-blue-400 mb-3">
             {isDay ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-blue-400" />}
             {t('Current time in')} {CITY}
           </div>
           <div className="flex items-baseline justify-center gap-2">
-            <span className="text-5xl sm:text-6xl md:text-7xl font-mono font-light text-white tracking-tight tabular-nums">{time}</span>
-            <span className="text-lg font-mono text-zinc-500">{ampm}</span>
+            <span className="text-[clamp(2rem,13vw,4.5rem)] font-mono font-light text-white tracking-tight tabular-nums">{time}</span>
+            {ampm && <span className="text-lg font-mono text-zinc-500">{ampm}</span>}
           </div>
           <div className="text-zinc-400 mt-3">{dayDate}</div>
           <div className="mt-4">
@@ -123,10 +114,9 @@ const CityClock: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           {refs.map((r) => (
             <div key={r.tz} className="glass-card rounded-lg px-3 py-2.5 flex items-center justify-between gap-3">
-              <span className="text-sm text-zinc-300 truncate">{r.city}</span>
+              <span className="text-sm text-zinc-300 truncate">{localizePlace(r.city)}</span>
               <span className="font-mono text-sm text-white tabular-nums whitespace-nowrap">
-                {part(now, r.tz, HM, 'hour')}:{part(now, r.tz, HM, 'minute')}
-                <span className="text-zinc-500 text-xs"> {part(now, r.tz, HM, 'dayPeriod')}</span>
+                {timeLabel(now, r.tz)}
               </span>
             </div>
           ))}

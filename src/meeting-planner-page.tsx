@@ -3,11 +3,10 @@ import ReactDOM from 'react-dom/client';
 import { X, Search, Users, Calendar, Download, Link2, Check } from 'lucide-react';
 import citiesData from './cities.json';
 import { googleCalUrl, icsDataUrl } from './lib/calendar';
-import { ymdInTz, hourInTz, timeLabel, dayLabel, wallToUtc } from './lib/tz';
+import { hm24, ymdInTz, hourInTz, timeLabel, dayLabel, wallToUtc } from './lib/tz';
 import { findSlots, isNight, isWork } from './lib/planner';
-import { t } from './lib/i18n';
-import './lib/analytics';
-import './page.css';
+import { isES, t } from './lib/i18n';
+import './page';
 import { fold, localizePlace, localizeRecord } from './lib/placeNames';
 
 // Meeting planner for /meeting-planner. Pick cities, see a 24-hour band per city
@@ -18,7 +17,7 @@ type City = { slug: string; name: string; country: string; tz: string; alt?: str
 type Row = { key: string; label: string; tz: string };
 const CITIES: City[] = (citiesData as City[]).map((c) => localizeRecord(c, ['name', 'country']));
 
-const refHourLabel = (h: number) => (h === 0 ? '12a' : h < 12 ? `${h}a` : h === 12 ? '12p' : `${h - 12}p`);
+const refHourLabel = (h: number) => isES ? String(h).padStart(2, '0') : (h === 0 ? '12a' : h < 12 ? `${h}a` : h === 12 ? '12p' : `${h - 12}p`);
 
 // A city whose IANA zone matches the visitor's, for a friendly first row.
 const myTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -131,23 +130,27 @@ const Planner: React.FC = () => {
   return (
     <div className="w-full">
       {/* Add city */}
-      <div className="relative max-w-sm mx-auto mb-6">
+      <div className="relative max-w-sm mx-auto mb-6"
+        onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setQuery(''); }}
+        onKeyDown={e => { if (e.key === 'Escape') setQuery(''); }}>
         <Search className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
         <input
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={e => { if (e.key === 'Enter' && results.length) addCity(results[0]); }}
           placeholder={t('Add a city…')}
           aria-label={t('Add a city to the planner')}
-          className="w-full bg-zinc-800/60 text-zinc-100 border border-white/10 rounded-lg pl-9 pr-4 py-2.5 text-sm placeholder:text-zinc-500 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition-all"
+          className="cm-field w-full pl-9 pr-4 py-2.5 text-sm"
         />
         {results.length > 0 && (
-          <div className="absolute z-20 mt-1 w-full bg-zinc-900/95 backdrop-blur-md border border-zinc-800 rounded-lg shadow-2xl overflow-hidden">
+          <div className="absolute z-20 mt-1 w-full cm-popover p-1 max-h-60 overflow-y-auto">
             {results.map((c) => (
               <button
                 key={c.slug}
+                onMouseDown={e => e.preventDefault()}
                 onClick={() => addCity(c)}
-                className="block w-full text-left px-4 py-2 text-sm text-zinc-300 hover:bg-zinc-800 hover:text-white transition-colors"
+                className="block w-full text-left px-4 py-2 text-sm text-zinc-300 rounded-lg hover:bg-secondary hover:text-white transition-colors"
               >
                 {c.name}<span className="text-zinc-600"> · {c.country}</span>
               </button>
@@ -163,13 +166,12 @@ const Planner: React.FC = () => {
             type="date"
             value={date || `${dayKey.y}-${String(dayKey.mo).padStart(2, '0')}-${String(dayKey.d).padStart(2, '0')}`}
             onChange={(e) => setDate(e.target.value)}
-            className="bg-zinc-800/60 text-zinc-100 border border-white/10 rounded-lg px-2 py-1.5 font-mono text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
-            style={{ colorScheme: 'dark' }}
+            className="cm-field px-2 py-1.5 font-mono text-xs"
           />
         </label>
         <button
           onClick={handleShare}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-white/5 hover:bg-white/10 text-zinc-200 rounded-lg border border-white/10 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+          className="cm-button text-xs"
         >
           {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Link2 className="w-3.5 h-3.5" />}
           {copied ? t('Link copied') : t('Share this plan')}
@@ -188,17 +190,17 @@ const Planner: React.FC = () => {
       )}
 
       {/* Grid */}
-      <div className="glass-panel rounded-2xl p-3 sm:p-4 overflow-x-auto">
+      <div className="glass-panel planner-grid rounded-2xl p-3 sm:p-4 overflow-x-auto">
         <div className="min-w-[640px]">
           {/* Header: reference-city hours */}
           <div className="flex items-center mb-1">
-            <div className="w-32 shrink-0" />
+            <div className="planner-label w-32 shrink-0" />
             <div className="flex-1 grid grid-cols-24" style={{ gridTemplateColumns: 'repeat(24, minmax(0, 1fr))' }}>
               {instants.map((_, h) => (
                 <button
                   key={h}
                   onClick={() => setSelCol(h)}
-                  className={`text-[9px] font-mono py-0.5 rounded-t ${
+                  className={`text-[10px] font-mono py-1 rounded-t ${
                     h === selCol ? 'text-white bg-blue-500/20' : h === nowRefHour ? 'text-blue-300' : 'text-zinc-600'
                   }`}
                 >
@@ -210,13 +212,13 @@ const Planner: React.FC = () => {
 
           {rows.map((r) => (
             <div key={r.key} className="flex items-center group py-0.5">
-              <div className="w-32 shrink-0 pr-2 flex items-center gap-1">
+              <div className="planner-label w-32 shrink-0 pr-2 flex items-center gap-1">
                 <span className="text-xs font-medium text-zinc-300 truncate" title={localizePlace(r.label)}>{localizePlace(r.label)}</span>
                 {rows.length > 1 && (
                   <button
                     onClick={() => removeRow(r.key)}
                     aria-label={`${t('Remove Location')}: ${r.label}`}
-                    className="opacity-0 group-hover:opacity-100 text-zinc-600 hover:text-red-400 transition-all shrink-0"
+                    className="text-muted-foreground hover:text-red-300 transition-colors shrink-0"
                   >
                     <X className="w-3 h-3" />
                   </button>
@@ -235,14 +237,15 @@ const Planner: React.FC = () => {
                   return (
                     <button
                       key={h}
+                      aria-pressed={sel}
                       onClick={() => setSelCol(h)}
                       title={`${timeLabel(inst, r.tz)} — ${localizePlace(r.label)}`}
-                      aria-label={`${timeLabel(inst, r.tz)} ${t('in')} ${r.label}${good ? ', ' + t('Everyone available') : work ? ', ' + t('Working hours (9–18)') : ''}`}
+                      aria-label={`${hm24(inst, r.tz)} ${t('in')} ${localizePlace(r.label)}${good ? ', ' + t('Everyone available') : work ? ', ' + t('Working hours (9–18)') : ''}`}
                       className={`relative h-8 flex items-center justify-center text-[10px] font-mono border-r border-black/20 ${bg} ${
                         sel ? 'ring-2 ring-inset ring-blue-400 text-white' : work ? 'text-zinc-200' : 'text-zinc-500'
                       } ${h === 0 ? 'rounded-l' : ''} ${h === 23 ? 'rounded-r' : ''} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-300`}
                     >
-                      {hr}
+                      {String(hr).padStart(2, '0')}
                       {good && <span aria-hidden className="absolute bottom-[3px] left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-emerald-300" />}
                     </button>
                   );
@@ -264,7 +267,7 @@ const Planner: React.FC = () => {
       <div className="glass-card rounded-xl p-4 sm:p-5 mt-6">
         <div className="flex items-center gap-2 mb-3 text-sm font-medium text-white">
           <Users className="w-4 h-4 text-blue-400" />
-          {t('At')} {refHourLabel(selCol)} {t('in')} {ref.label.replace(` ${t('(You)')}`, '')}, {t('everyone is at:')}
+          {t('At')} {isES ? refHourLabel(selCol) + ':00' : refHourLabel(selCol)} {t('in')} {localizePlace(ref.label).replace(` ${t('(You)')}`, '')}, {t('everyone is at:')}
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           {rows.map((r) => {
@@ -291,14 +294,14 @@ const Planner: React.FC = () => {
                 href={googleCalUrl(title, slot, 30, details)}
                 target="_blank"
                 rel="noopener"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-blue-600 hover:bg-blue-500 text-white rounded-lg border border-blue-400/30 transition-all"
+                className="cm-button cm-primary text-xs"
               >
                 <Calendar className="w-3.5 h-3.5" /> {t('Add to Google Calendar')}
               </a>
               <a
                 href={icsDataUrl(title, slot, 30, details)}
                 download="chronomap-meeting.ics"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-white/5 hover:bg-white/10 text-zinc-200 rounded-lg border border-white/10 transition-all"
+                className="cm-button text-xs"
               >
                 <Download className="w-3.5 h-3.5" /> {t('Download .ics')}
               </a>

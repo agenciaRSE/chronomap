@@ -4,8 +4,7 @@ import { Plane } from 'lucide-react';
 import { wallToUtc, timeLabel, dayLabel, ymdInTz, offsetMin } from './lib/tz';
 import { CityPicker, CITIES, cityLabel, type Endpoint } from './lib/city-picker';
 import { t } from './lib/i18n';
-import './lib/analytics';
-import './page.css';
+import './page';
 
 // Flight arrival-time / duration calculator for /flight-time-calculator.
 // Pure Intl timezone math (wallToUtc) — no flight data, no API.
@@ -60,7 +59,7 @@ const Flight: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, depDT, durH, durM, arrDT, dep.tz, arr.tz]);
 
-  const inputCls = 'bg-white/5 border border-white/10 rounded-lg px-3 py-2.5 text-sm text-white font-mono focus:outline-none focus:ring-1 focus:ring-blue-500';
+  const inputCls = 'cm-field px-3 py-2.5 text-sm text-white font-mono';
   const durMins = result.mins;
   const durText = durMins >= 0 ? `${Math.floor(durMins / 60)}h ${durMins % 60}m` : t('arrival before departure');
   const dayTag = result.delta > 0 ? t('(next day)') : result.delta < 0 ? t('(prev. day)') : '';
@@ -72,13 +71,13 @@ const Flight: React.FC = () => {
 
   return (
     <div className="glass-panel rounded-2xl overflow-hidden relative glow-line isolate">
-      <div className="absolute top-0 right-1/4 w-96 h-96 bg-blue-500/5 rounded-full blur-[100px] pointer-events-none" />
       <div className="flex p-1.5 gap-1 border-b border-white/5 relative">
         {(['arrival', 'duration'] as const).map((m) => (
           <button
             key={m}
             onClick={() => setMode(m)}
-            className={`flex-1 py-2 rounded-lg text-xs font-medium transition-all ${mode === m ? 'bg-blue-500/15 text-blue-300 ring-1 ring-blue-500/30' : 'text-zinc-400 hover:text-white'}`}
+            aria-pressed={mode === m}
+            className={`cm-button flex-1 whitespace-normal px-2 py-2 text-xs ${mode === m ? 'cm-primary' : ''}`}
           >
             {m === 'arrival' ? t('Arrival time') : t('Flight duration')}
           </button>
@@ -89,15 +88,15 @@ const Flight: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <CityPicker value={dep} onChange={setDep} label={t('From')} />
           <div>
-            <span className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 mb-1.5">{t('Departure')}</span>
-            <input type="datetime-local" value={depDT} onChange={(e) => setDepDT(e.target.value)} className={`${inputCls} w-full`} style={{ colorScheme: 'dark' }} aria-label={t('Departure')} />
+            <span className="cm-label block mb-1.5">{t('Departure')}</span>
+            <input type="datetime-local" value={depDT} onChange={(e) => setDepDT(e.target.value)} className={`${inputCls} w-full`} aria-label={t('Departure')} />
           </div>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <CityPicker value={arr} onChange={setArr} label={t('To')} />
           {mode === 'arrival' ? (
             <div>
-              <span className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 mb-1.5">{t('Flight duration')}</span>
+              <span className="cm-label block mb-1.5">{t('Flight duration')}</span>
               <div className="flex items-center gap-2">
                 <input type="number" min="0" max="30" value={durH} onChange={(e) => setDurH(e.target.value)} className={`${inputCls} w-16 text-center`} aria-label={t('Hours')} />
                 <span className="text-zinc-500 text-sm">h</span>
@@ -107,14 +106,14 @@ const Flight: React.FC = () => {
             </div>
           ) : (
             <div>
-              <span className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 mb-1.5">{t('Arrival (local)')}</span>
-              <input type="datetime-local" value={arrDT} onChange={(e) => setArrDT(e.target.value)} className={`${inputCls} w-full`} style={{ colorScheme: 'dark' }} aria-label={t('Arrival (local)')} />
+              <span className="cm-label block mb-1.5">{t('Arrival (local)')}</span>
+              <input type="datetime-local" value={arrDT} onChange={(e) => setArrDT(e.target.value)} className={`${inputCls} w-full`} aria-label={t('Arrival (local)')} />
             </div>
           )}
         </div>
       </div>
 
-      <div className="px-5 py-5 border-t border-white/5 relative text-center">
+      <div className="clock-result p-5 mx-4 mb-4 sm:mx-6 sm:mb-6 relative text-center">
         <div className="flex items-center justify-center gap-3 text-zinc-400 text-sm mb-2">
           <span>{dep.name}</span>
           <Plane className="w-4 h-4 text-blue-400 rotate-90" />

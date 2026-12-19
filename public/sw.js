@@ -1,7 +1,7 @@
 // Minimal service worker: network-only, with an offline fallback page for navigations.
 // It caches nothing but offline.html, so it can never serve stale app assets.
-const CACHE = 'chronomap-offline-v2'; // bump when offline.html changes, so installed apps get the new page
-const OFFLINE_URL = '/offline'; // cleanUrls on Vercel serves offline.html here; '.html' would 308-redirect
+const CACHE = 'chronomap-offline-v3'; // bump when offline.html changes, so installed apps get the new page
+const OFFLINE_URL = '/offline'; // Cloudflare serves offline.html at the extensionless URL
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.add(OFFLINE_URL)));

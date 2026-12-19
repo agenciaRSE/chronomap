@@ -1,58 +1,37 @@
-import React, { useState, useEffect } from 'react';
-import { Globe, ExternalLink, RefreshCw, GripHorizontal } from 'lucide-react';
-
-interface NewsItem {
-  title: string;
-  url: string;
-  source: string;
-}
+import React, { useEffect, useState } from 'react';
+import { ExternalLink, Globe, GripHorizontal, Pause, Play, RefreshCw } from 'lucide-react';
+import type { NewsItem } from '../lib/commonsFeed';
+import { isES } from '../src/lib/i18n';
 
 const COMMONS_URL = 'https://commons.now';
-
-// Only allow http(s) links as hrefs — defends against javascript:/data: URLs
-// if the upstream feed is ever compromised.
-const safeUrl = (url: string): string => (/^https?:\/\//i.test(url) ? url : '#');
+const newsLabel = isES ? 'Noticias de The Commons' : 'The Commons news';
+const retryLabel = isES ? 'Reintentar' : 'Retry';
 
 export const NewsTicker: React.FC = React.memo(() => {
   const [news, setNews] = useState<NewsItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const pauseLabel = paused
+    ? (isES ? 'Reanudar titulares' : 'Resume headlines')
+    : (isES ? 'Pausar titulares' : 'Pause headlines');
 
   const fetchNews = async () => {
     setLoading(true);
-    setError(null);
+    setError(false);
     try {
       const response = await fetch('/api/news');
-
-      // Verificar si la respuesta es JSON antes de intentar parsearla
-      const contentType = response.headers.get("content-type");
-      if (!contentType || !contentType.includes("application/json")) {
-        const text = await response.text();
-        console.error("Non-JSON response received:", text);
-        throw new Error("El servidor no respondió con JSON.");
-      }
-
+      if (!response.ok) throw new Error();
       const data = await response.json();
-      if (response.ok) {
-        if (Array.isArray(data) && data.length > 0) {
-          setNews(data);
-        } else if (Array.isArray(data)) {
-          throw new Error("No hay noticias disponibles ahora mismo");
-        } else {
-          throw new Error("Formato de respuesta inválido");
-        }
-      } else {
-        throw new Error(data.error || `Error del servidor: ${response.status}`);
-      }
-    } catch (err) {
-      console.error("News Fetch Error:", err);
-      setError(err instanceof Error ? err.message : "No se pudieron cargar las noticias");
-
-      // Fallback: enlazar a The Commons
-      setNews([
-        { title: "The Commons — medio, agregador y archivo público. La portada la decidís vosotr@s.", url: COMMONS_URL, source: "The Commons" },
-        { title: "Una voz, un voto. Entra y participa.", url: COMMONS_URL, source: "The Commons" },
-      ]);
+      // The public feed can contain malformed items or unsafe URL schemes.
+      const items = Array.isArray(data) ? data.filter(item =>
+        typeof item?.title === 'string' && item.title.trim() &&
+        typeof item.source === 'string' && typeof item.url === 'string' && /^https?:\/\//i.test(item.url)
+      ) : [];
+      if (!items.length) throw new Error();
+      setNews(items);
+    } catch {
+      setError(true);
     } finally {
       setLoading(false);
     }
@@ -60,94 +39,99 @@ export const NewsTicker: React.FC = React.memo(() => {
 
   useEffect(() => {
     fetchNews();
-    // Refresh news every 15 minutes
     const interval = setInterval(fetchNews, 15 * 60 * 1000);
     return () => clearInterval(interval);
   }, []);
 
   return (
-    <div className="app-drag titlebar-strip fixed top-0 left-0 w-full bg-zinc-900/90 backdrop-blur-md border-b border-white/10 flex items-center overflow-hidden z-40 flex-none">
-      {/* Inset past the OS window controls when running as an installed PWA. */}
+    <aside aria-label={newsLabel} className="app-drag titlebar-strip fixed inset-x-0 top-0 z-40 flex items-center overflow-hidden border-b border-border bg-card text-muted-foreground">
+      {/* Keep the clickable viewport stationary inside the PWA's draggable title bar. */}
       <div className="titlebar-safe-area h-full flex items-center overflow-hidden">
         <a
           href={COMMONS_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="app-no-drag flex-none bg-zinc-800 px-3 h-full flex items-center gap-2 border-r border-white/10 z-10 hover:bg-zinc-700 transition-colors"
-          title="Noticias de The Commons"
+          aria-label={newsLabel}
+          title={newsLabel}
+          className="app-no-drag flex h-full shrink-0 items-center gap-2.5 border-r border-border bg-primary/5 px-3.5 text-primary hover:bg-primary/10 hover:text-white focus-visible:-outline-offset-4 transition-colors"
         >
-          <Globe className={`w-4 h-4 text-blue-400 ${loading ? 'animate-spin' : ''}`} />
-          <span className="hidden sm:inline text-[10px] font-bold uppercase tracking-widest text-zinc-400 whitespace-nowrap">
+          <Globe aria-hidden="true" className={`size-4 ${loading ? 'motion-safe:animate-spin' : ''}`} />
+          <span className="hidden sm:inline font-mono text-[10px] font-semibold uppercase tracking-[.14em] whitespace-nowrap">
             The Commons
           </span>
         </a>
-  
-        {/* The ticker keeps its own clickable rect: draggable regions are laid out
-            on the main thread and would go stale under the marquee's animation,
-            which breaks the links inside it. */}
-        <div className="app-no-drag flex-1 overflow-hidden relative h-full flex items-center">
-          {error ? (
-            <div className="px-4 text-[12px] text-red-400 flex items-center gap-2">
-              <span>{error}</span>
-              <button onClick={fetchNews} className="app-no-drag hover:text-white transition-colors">
-                <RefreshCw className="w-3 h-3" />
+
+        {error || !news.length ? (
+          <div className="app-no-drag flex min-w-0 flex-1 items-center gap-2 pl-3 sm:pl-5 text-xs">
+            <span role="status" className="truncate">
+              {error
+                ? (isES ? 'Noticias no disponibles' : 'News unavailable')
+                : (isES ? 'Cargando titulares…' : 'Loading headlines…')}
+            </span>
+            {error && (
+              <button
+                onClick={fetchNews}
+                aria-label={retryLabel}
+                title={retryLabel}
+                className="flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-primary hover:bg-primary/10 hover:text-white transition-colors"
+              >
+                <RefreshCw aria-hidden="true" className="size-3.5" />
+                <span className="hidden sm:inline">{retryLabel}</span>
               </button>
+            )}
+          </div>
+        ) : (
+          <>
+            <div
+              className="app-no-drag no-scrollbar h-full min-w-0 flex-1 overflow-hidden motion-reduce:overflow-x-auto"
+              onBlur={e => {
+                if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.scrollLeft = 0;
+              }}
+            >
+              <div
+                className="animate-marquee has-focus-visible:animate-none! flex h-full w-max whitespace-nowrap"
+                style={{ animationPlayState: paused ? 'paused' : undefined }}
+              >
+                {/* The second pass closes the loop but should not double the tab stops. */}
+                {[false, true].map(copy => (
+                  <div key={String(copy)} aria-hidden={copy} className={copy ? 'flex motion-reduce:hidden' : 'flex'}>
+                    {news.map((item, index) => (
+                      <a
+                        key={`${item.url}-${index}`}
+                        href={item.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        tabIndex={copy ? -1 : undefined}
+                        className="flex items-center gap-3 border-r border-white/10 px-4 sm:px-6 text-xs text-foreground/85 hover:bg-white/5 hover:text-white focus-visible:-outline-offset-4 transition-colors"
+                      >
+                        <span>{item.title}</span>
+                        <span className="font-mono text-[10px] uppercase tracking-wide text-primary">{item.source}</span>
+                        <ExternalLink aria-hidden="true" className="size-3 text-muted-foreground" />
+                      </a>
+                    ))}
+                  </div>
+                ))}
+              </div>
             </div>
-          ) : (
-            <div className="flex whitespace-nowrap animate-marquee items-center">
-              {news.map((item, index) => (
-                <div key={index} className="flex items-center gap-4 px-6 border-r border-white/5 h-full group">
-                  <span className="text-[13px] font-medium text-zinc-100 group-hover:text-blue-400 transition-colors">
-                    {item.title}
-                  </span>
-                  <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-tighter bg-zinc-800 px-1.5 py-0.5 rounded">
-                    {item.source}
-                  </span>
-                  <a
-                    href={safeUrl(item.url)}
-                    aria-label={item.title}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-zinc-600 hover:text-white transition-colors"
-                  >
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                </div>
-              ))}
-              {/* Duplicate for seamless loop */}
-              {news.map((item, index) => (
-                <div key={`dup-${index}`} className="flex items-center gap-4 px-6 border-r border-white/5 h-full group">
-                  <span className="text-[13px] font-medium text-zinc-100 group-hover:text-blue-400 transition-colors">
-                    {item.title}
-                  </span>
-                  <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-tighter bg-zinc-800 px-1.5 py-0.5 rounded">
-                    {item.source}
-                  </span>
-                  <a
-                    href={safeUrl(item.url)}
-                    aria-label={item.title}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-zinc-600 hover:text-white transition-colors"
-                  >
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-  
-        {/* Explicit grab handle, shown only when the app runs in its own window
-            and this bar has replaced the OS titlebar. */}
+            <button
+              onClick={() => setPaused(p => !p)}
+              aria-label={pauseLabel}
+              title={pauseLabel}
+              className="app-no-drag grid h-full w-10 shrink-0 place-items-center border-l border-border hover:bg-primary/10 hover:text-primary focus-visible:-outline-offset-4 transition-colors motion-reduce:hidden"
+            >
+              {paused ? <Play aria-hidden="true" className="size-3.5 text-primary" /> : <Pause aria-hidden="true" className="size-3.5" />}
+            </button>
+          </>
+        )}
+
         <div
-          className="wco-only flex-none h-full w-12 items-center justify-center border-l border-white/10 bg-zinc-900/60 text-zinc-600"
-          title="Arrastra para mover la ventana"
+          className="wco-only h-full w-12 shrink-0 items-center justify-center border-l border-border"
+          title={isES ? 'Arrastra para mover la ventana' : 'Drag to move the window'}
           aria-hidden="true"
         >
-          <GripHorizontal className="w-4 h-4" />
+          <GripHorizontal className="size-4" />
         </div>
       </div>
-    </div>
+    </aside>
   );
 });

@@ -1,6 +1,5 @@
-
-import React, { useRef, useEffect, useState, useCallback } from 'react';
-import { addMinutes, startOfHour, getHours } from 'date-fns';
+import React, { useLayoutEffect, useRef } from 'react';
+import { addMinutes } from 'date-fns';
 import { isES } from '../src/lib/i18n';
 
 interface TimeScrubberProps {
@@ -10,164 +9,151 @@ interface TimeScrubberProps {
   onInteractionEnd?: () => void;
 }
 
-export const TimeScrubber: React.FC<TimeScrubberProps> = ({ 
-  time, 
-  onChange,
-  onInteractionStart,
-  onInteractionEnd 
+const PX_PER_MINUTE = 2;
+const TICK_MINUTES = 5;
+const keySteps: Record<string, number> = {
+  ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1,
+  PageDown: -60, PageUp: 60,
+};
+const valueFormat = new Intl.DateTimeFormat(isES ? 'es-ES' : 'en-US', {
+  dateStyle: 'medium', timeStyle: 'short',
+});
+
+function drawRuler(canvas: HTMLCanvasElement, time: Date) {
+  const ctx = canvas.getContext('2d');
+  const width = canvas.clientWidth;
+  const height = canvas.clientHeight;
+  if (!ctx || !width || !height) return;
+
+  const dpr = window.devicePixelRatio || 1;
+  if (canvas.width !== Math.round(width * dpr) || canvas.height !== Math.round(height * dpr)) {
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, width, height);
+
+  const style = getComputedStyle(canvas);
+  const muted = style.color;
+  const primary = style.getPropertyValue('--color-primary');
+  const compact = height <= 44;
+  const baseline = height - 10;
+  const center = width / 2;
+  const labelColor = ctx.createLinearGradient(center - 60, 0, center + 60, 0);
+  labelColor.addColorStop(0, muted);
+  labelColor.addColorStop(.5, primary);
+  labelColor.addColorStop(1, muted);
+
+  ctx.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = style.getPropertyValue('--color-border');
+  ctx.fillRect(0, baseline, width, 1);
+
+  // Step in elapsed minutes, reading the actual local clock at each tick.
+  // This preserves repeated/skipped hours across daylight saving changes.
+  const elapsedMs = (time.getMinutes() % TICK_MINUTES * 60 + time.getSeconds()) * 1000 + time.getMilliseconds();
+  const count = Math.ceil((center + 24) / (TICK_MINUTES * PX_PER_MINUTE));
+  const tickWidth = Math.max(1, Math.round(dpr)) / dpr;
+  for (let i = -count; i <= count; i++) {
+    const deltaMs = i * TICK_MINUTES * 60_000 - elapsedMs;
+    const tick = new Date(time.getTime() + deltaMs);
+    const minute = tick.getMinutes();
+    const x = center + deltaMs / 60_000 * PX_PER_MINUTE;
+    const length = minute === 0 ? 17 : minute === 30 ? 12 : minute % 15 === 0 ? 9 : 5;
+    const size = compact ? Math.round(length * .75) : length;
+    ctx.fillStyle = muted;
+    ctx.globalAlpha = minute === 0 ? .9 : minute % 15 === 0 ? .65 : .35;
+    ctx.fillRect(Math.round((x - tickWidth / 2) * dpr) / dpr, baseline - size, tickWidth, size);
+    ctx.globalAlpha = 1;
+
+    if (minute === 0) {
+      const hour = tick.getHours();
+      const label = isES ? `${hour}:00` : `${hour % 12 || 12} ${hour < 12 ? 'AM' : 'PM'}`;
+      ctx.fillStyle = labelColor;
+      ctx.fillText(label, x, compact ? 11 : 15);
+    }
+  }
+}
+
+export const TimeScrubber: React.FC<TimeScrubberProps> = ({
+  time, onChange, onInteractionStart, onInteractionEnd,
 }) => {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const rulerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [isDragging, setIsDragging] = useState(false);
-  const lastX = useRef<number>(0);
+  const currentTime = useRef(time);
+  const drag = useRef<{ id: number; x: number; time: Date } | null>(null);
 
-  // Configuration
-  const PIXELS_PER_HOUR = 120;
-  const PIXELS_PER_MINUTE = PIXELS_PER_HOUR / 60;
-  
-  const draw = useCallback(() => {
-    const canvas = canvasRef.current;
-    const container = containerRef.current;
-    if (!canvas || !container) return;
-
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const width = container.clientWidth;
-    const height = container.clientHeight;
-    
-    // Handle High DPI
-    const dpr = window.devicePixelRatio || 1;
-    if (canvas.width !== Math.round(width * dpr) || canvas.height !== Math.round(height * dpr)) {
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
-    }
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    canvas.style.width = `${width}px`;
-    canvas.style.height = `${height}px`;
-
-    // Clear
-    ctx.clearRect(0, 0, width, height);
-
-    const centerX = width / 2;
-    const timeMs = time.getTime();
-
-    // Calculate range to draw (e.g. +/- 12 hours from center)
-    // We draw extra to ensure smooth edges
-    const hoursToDraw = Math.ceil((width / 2) / PIXELS_PER_HOUR) + 2;
-    
-    // Align to nearest hour for cleaner loop, but draw based on offset
-    const startHourDate = startOfHour(time);
-    // Shift backwards
-    const baseTime = addMinutes(startHourDate, -hoursToDraw * 60);
-    
-    ctx.font = "10px 'JetBrains Mono Variable', monospace";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "top";
-
-    for (let h = 0; h <= hoursToDraw * 2 + 2; h++) {
-      const loopDate = addMinutes(baseTime, h * 60);
-      
-      // Calculate position relative to center
-      // If loopDate > time, it should be to the right
-      const diffMinutes = (loopDate.getTime() - timeMs) / 60000;
-      const x = centerX + (diffMinutes * PIXELS_PER_MINUTE);
-
-      // Draw Hour Tick (Tall)
-      ctx.fillStyle = "#667384";
-      ctx.fillRect(x - 1, height - 25, 2, 15);
-
-      // Draw Hour Label
-      const hourNum = getHours(loopDate);
-      const ampm = hourNum >= 12 ? 'PM' : 'AM';
-      const hour12 = hourNum % 12 || 12;
-      
-      ctx.fillStyle = "#a1a1aa"; // zinc-400
-      ctx.fillText(isES ? `${hourNum}:00` : `${hour12} ${ampm}`, x, height - 40);
-
-      // Draw intermediate ticks (every 15 mins)
-      for (let m = 15; m < 60; m += 15) {
-         const mx = x + (m * PIXELS_PER_MINUTE);
-         ctx.fillStyle = "#3f3f46"; // zinc-700
-         ctx.fillRect(mx - 0.5, height - 15, 1, 5);
-      }
-    }
-
-    // Draw Center Indicator
-    ctx.fillStyle = "#b7d5ff";
-    // Triangle at bottom
-    ctx.beginPath();
-    ctx.moveTo(centerX, height - 10);
-    ctx.lineTo(centerX - 6, height);
-    ctx.lineTo(centerX + 6, height);
-    ctx.fill();
-    
-    // Vertical Line
-    ctx.fillStyle = "#b7d5ff";
-    ctx.fillRect(centerX - 1, 10, 2, height - 10);
-
+  useLayoutEffect(() => {
+    currentTime.current = time;
+    drawRuler(canvasRef.current!, time);
   }, [time]);
 
-  useEffect(() => {
-    draw();
-    window.addEventListener('resize', draw);
-    return () => window.removeEventListener('resize', draw);
-  }, [draw]);
+  useLayoutEffect(() => {
+    const canvas = canvasRef.current!;
+    const redraw = () => drawRuler(canvas, currentTime.current);
+    // Chrome otherwise treats a fast scrub as a fling and swallows the next
+    // tap (for example on Live). Only this control owns the touch gesture.
+    const ruler = rulerRef.current!;
+    const startTouch = (event: TouchEvent) => {
+      if (event.cancelable && event.touches.length === 1) event.preventDefault();
+    };
+    ruler.addEventListener('touchstart', startTouch, { passive: false });
+    const observer = new ResizeObserver(redraw);
+    observer.observe(canvas);
+    document.fonts.addEventListener('loadingdone', redraw);
+    return () => {
+      ruler.removeEventListener('touchstart', startTouch);
+      observer.disconnect();
+      document.fonts.removeEventListener('loadingdone', redraw);
+    };
+  }, []);
 
-  const handlePointerDown = (e: React.PointerEvent) => {
-    setIsDragging(true);
-    lastX.current = e.clientX;
-    try {
-      containerRef.current?.setPointerCapture(e.pointerId);
-      containerRef.current?.style.setProperty('cursor', 'grabbing');
-    } catch (err) {
-      // Ignore capture errors
-    }
+  const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!event.isPrimary || event.button !== 0 || drag.current) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    drag.current = { id: event.pointerId, x: event.clientX, time };
     onInteractionStart?.();
   };
 
-  const handlePointerMove = (e: React.PointerEvent) => {
-    if (!isDragging) return;
-    
-    const deltaX = lastX.current - e.clientX;
-    
-    const deltaMinutes = deltaX / PIXELS_PER_MINUTE;
-    const newTime = addMinutes(time, deltaMinutes);
-    
-    onChange(newTime);
-    lastX.current = e.clientX;
+  const handlePointerMove = (event: React.PointerEvent) => {
+    const start = drag.current;
+    if (!start || start.id !== event.pointerId) return;
+    // Calculate from the original point so batched pointer events never lose motion.
+    onChange(addMinutes(start.time, (start.x - event.clientX) / PX_PER_MINUTE));
   };
 
-  const handlePointerUp = (e: React.PointerEvent) => {
-    if (!isDragging) return;
-    setIsDragging(false);
-    
-    try {
-      if (containerRef.current?.hasPointerCapture(e.pointerId)) {
-        containerRef.current?.releasePointerCapture(e.pointerId);
-      }
-    } catch (err) {
-      // Ignore release errors if ID is invalid or lost
-    }
-    
-    containerRef.current?.style.removeProperty('cursor');
+  const endDrag = (event: React.PointerEvent) => {
+    if (drag.current?.id !== event.pointerId) return;
+    drag.current = null;
     onInteractionEnd?.();
   };
 
+  const handleKeyDown = (event: React.KeyboardEvent) => {
+    const step = keySteps[event.key];
+    if (!step || event.altKey || event.metaKey || event.ctrlKey || drag.current) return;
+    event.preventDefault();
+    onChange(addMinutes(time, step));
+  };
+
   return (
-    <div 
-      ref={containerRef}
-      className="relative w-full h-14 bg-black/20 border-t border-zinc-800 select-none overflow-hidden cursor-grab touch-none"
+    <div
+      ref={rulerRef}
+      className="time-ruler"
+      role="spinbutton"
+      tabIndex={0}
+      aria-label={isES ? 'Línea de tiempo' : 'Timeline'}
+      aria-valuenow={Math.floor(time.getTime() / 60_000)}
+      aria-valuetext={valueFormat.format(time)}
+      title={isES ? 'Arrastra o usa las flechas para cambiar la hora' : 'Drag or use arrow keys to change the time'}
+      onKeyDown={handleKeyDown}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
-      onPointerUp={handlePointerUp}
-      onPointerCancel={handlePointerUp}
+      onPointerUp={endDrag}
+      onPointerCancel={endDrag}
+      onLostPointerCapture={endDrag}
     >
-       <canvas ref={canvasRef} className="absolute inset-0 block" />
-       
-       {/* Gradient Masks for fade effect */}
-       <div className="absolute inset-y-0 left-0 w-12 bg-gradient-to-r from-black to-transparent pointer-events-none" />
-       <div className="absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-black to-transparent pointer-events-none" />
+      <canvas ref={canvasRef} aria-hidden="true" />
     </div>
   );
 };

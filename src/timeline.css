@@ -1,0 +1,58 @@
+.time-ruler {
+  position: relative;
+  height: 56px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  color: var(--color-muted-foreground);
+  font: 500 11px var(--font-mono);
+  background: radial-gradient(ellipse 180px 72px at 50% 100%,
+    color-mix(in srgb, var(--color-primary) 8%, transparent), transparent);
+}
+.time-ruler:active { cursor: grabbing; }
+.time-ruler:focus-visible { outline-offset: -2px; }
+.time-ruler canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  --fade: min(8vw, 64px);
+  mask-image: linear-gradient(90deg, transparent, black var(--fade), black calc(100% - var(--fade)), transparent);
+}
+
+/* Pin the orbit point to the baseline. The stem stays below the hour labels. */
+.time-ruler::before,
+.time-ruler::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  pointer-events: none;
+}
+.time-ruler::before {
+  width: 2px;
+  margin-left: -1px;
+  bottom: 10px;
+  top: 24px;
+  background: var(--color-primary);
+  border-radius: 2px;
+  box-shadow: 0 0 9px color-mix(in srgb, var(--color-primary) 70%, transparent);
+}
+.time-ruler::after {
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+  bottom: 6px;
+  border-radius: 50%;
+  background: var(--color-foreground);
+  box-shadow:
+    0 0 0 2px var(--color-card),
+    0 0 0 3px color-mix(in srgb, var(--color-primary) 65%, transparent),
+    0 0 14px 3px color-mix(in srgb, var(--color-primary) 40%, transparent);
+}
+.time-ruler:is(:active, :focus-visible)::before { background: var(--color-foreground); }
+.time-ruler:is(:active, :focus-visible)::after { background: var(--color-primary); }
+
+@media (max-height: 580px) {
+  .time-ruler { height: 44px; }
+  .time-ruler::before { top: 20px; }
+}

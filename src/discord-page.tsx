@@ -6,8 +6,7 @@ import { PLACES } from './lib/places';
 import { STYLES, parseTimestamp, preview } from './lib/discord';
 import { hm24, wallToUtc, ymdInTz } from './lib/tz';
 import { isES, t } from './lib/i18n';
-import './lib/analytics';
-import './page.css';
+import './page';
 
 // Interactive generator for /discord-timestamp-generator (glass panel look).
 // The page's SEO content (formats table, how-it-works, FAQ) is static HTML.
@@ -33,7 +32,7 @@ const CopyMark: React.FC<{ done: boolean }> = ({ done }) => (
   </span>
 );
 
-const heading = 'block text-xs font-semibold text-zinc-400 mb-1.5';
+const heading = 'cm-label block mb-1.5';
 
 const Decoder: React.FC = () => {
   const [code, setCode] = useState('');
@@ -47,7 +46,7 @@ const Decoder: React.FC = () => {
         onChange={(e) => setCode(e.target.value)}
         placeholder="<t:1618935630:F>"
         spellCheck={false}
-        className="w-full bg-zinc-800/60 text-zinc-100 border border-white/10 rounded-lg px-3 py-2.5 font-mono text-sm placeholder:text-zinc-600 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition-all"
+        className="cm-field w-full px-3 py-2.5 font-mono text-sm"
       />
       <div aria-live="polite" className="text-sm mt-2 min-h-5">
         {parsed && (
@@ -83,9 +82,8 @@ const DiscordTool: React.FC = () => {
 
   return (
     <div className="glass-panel rounded-2xl overflow-hidden relative glow-line isolate">
-      <div className="absolute top-0 right-1/4 w-96 h-96 bg-blue-500/5 rounded-full blur-[100px] pointer-events-none" />
       <div className="flex items-center justify-between p-4 sm:p-5 border-b border-white/5 relative">
-        <span className="text-xs font-semibold tracking-wider text-blue-400 uppercase">{t('Generate')}</span>
+        <span className="cm-label text-primary">{t('Generate')}</span>
         <span className="text-xs text-zinc-500 hidden sm:inline">{t('Click any row to copy')}</span>
       </div>
 
@@ -97,7 +95,7 @@ const DiscordTool: React.FC = () => {
               type="datetime-local"
               value={wall}
               onChange={(e) => onWall(e.target.value)}
-              className="w-full bg-zinc-800/60 text-zinc-100 border border-white/10 rounded-lg px-3 py-2.5 font-mono text-sm [color-scheme:dark] focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition-all"
+              className="cm-field w-full px-3 py-2.5 font-mono text-sm"
             />
           </label>
           <CityPicker value={zone} onChange={setZone} label={t('Time zone of that time')} options={PLACES} />

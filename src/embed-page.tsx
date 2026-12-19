@@ -1,6 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { Clock, SnippetBuilder, cityForTz, tzLabel } from './lib/embed-widget';
+import './page.css';
 
 // Raw embeddable clock endpoint (/embed?tz=…&city=…&theme=…). Framed → just the
 // clock, transparent, to blend into the host site. Opened directly → the snippet
@@ -17,17 +18,15 @@ const theme0: 'dark' | 'light' = params.get('theme') === 'light' ? 'light' : 'da
 
 const el = document.getElementById('embed-app');
 if (el) {
+  // Start transparent in the HTML to avoid a dark flash on the host's page.
   if (!framed) {
-    document.documentElement.style.backgroundColor = '#09090b';
-    document.body.style.backgroundColor = '#09090b';
-    document.body.style.minHeight = '100vh';
-    el.style.paddingTop = '48px';
+    document.documentElement.classList.remove('embed-frame');
+    el.className = 'mx-auto max-w-xl px-4 py-12';
   }
-  el.innerHTML = '';
   ReactDOM.createRoot(el).render(
     <React.StrictMode>
       {framed
-        ? <div style={{ display: 'flex', justifyContent: 'center' }}><Clock tz={tz0} city={city0} theme={theme0} /></div>
+        ? <Clock tz={tz0} city={city0} theme={theme0} />
         : <SnippetBuilder tz={tz0} city={city0} theme={theme0} />}
     </React.StrictMode>
   );

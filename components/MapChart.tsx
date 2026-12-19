@@ -791,12 +791,12 @@ export const MapChart: React.FC<MapChartProps> = ({ currentTime, onMapClick, loc
          </g>
       </svg>
       
-      <div className="map-tools absolute z-40 flex">
+      <div className="map-tools cm-toolbar absolute z-40">
         <button 
           onClick={() => {
             setIsGlobe(!isGlobe);
           }}
-          className={`p-2 rounded-lg border transition-all shadow-lg ${isGlobe ? 'bg-blue-500 text-white border-blue-400' : 'bg-zinc-900/80 text-zinc-200 border-zinc-800 hover:bg-zinc-800'}`}
+          className="cm-button cm-icon cm-primary"
           title={isGlobe ? t("Switch to 2D Map") : t("Switch to 3D Globe")}
           aria-label={isGlobe ? t("Switch to 2D Map") : t("Switch to 3D Globe")}
         >
@@ -806,7 +806,7 @@ export const MapChart: React.FC<MapChartProps> = ({ currentTime, onMapClick, loc
         {isGlobe && (
           <button
             onClick={toggleAutoRotate}
-            className="p-2 rounded-lg border border-zinc-800 shadow-lg transition-all bg-zinc-900/80 text-zinc-200 hover:bg-zinc-800 hover:text-white"
+            className="cm-button cm-icon"
             title={autoRotate ? t('Pause rotation') : t('Play rotation')}
             aria-label={autoRotate ? t('Pause rotation') : t('Play rotation')}
             aria-pressed={!autoRotate}
@@ -815,11 +815,11 @@ export const MapChart: React.FC<MapChartProps> = ({ currentTime, onMapClick, loc
           </button>
         )}
 
-        <div className="h-[1px] w-full bg-zinc-800 my-1" />
-        <button onClick={handleZoomIn} className="p-2 rounded-lg border border-zinc-800 shadow-lg transition-all bg-zinc-900/80 text-zinc-200 hover:bg-zinc-800 hover:text-white" title={t('Zoom In')} aria-label={t('Zoom In')}><Plus className="w-4 h-4" /></button>
-        <button onClick={handleZoomOut} className="p-2 rounded-lg border border-zinc-800 shadow-lg transition-all bg-zinc-900/80 text-zinc-200 hover:bg-zinc-800 hover:text-white" title={t('Zoom Out')} aria-label={t('Zoom Out')}><Minus className="w-4 h-4" /></button>
-        <button onClick={handleResetView} className="p-2 bg-zinc-900/80 backdrop-blur text-zinc-200 rounded-lg border border-zinc-800 hover:bg-zinc-800 hover:text-white transition-all shadow-lg" title={t('Reset View')} aria-label={t('Reset View')}><RotateCcw className="w-4 h-4" /></button>
-        <button onClick={() => setExpanded(value => !value)}
+        <div className="map-divider" />
+        <button onClick={handleZoomIn} className="cm-button cm-icon" title={t('Zoom In')} aria-label={t('Zoom In')}><Plus className="w-4 h-4" /></button>
+        <button onClick={handleZoomOut} className="cm-button cm-icon" title={t('Zoom Out')} aria-label={t('Zoom Out')}><Minus className="w-4 h-4" /></button>
+        <button onClick={handleResetView} className="cm-button cm-icon" title={t('Reset View')} aria-label={t('Reset View')}><RotateCcw className="w-4 h-4" /></button>
+        <button className="cm-button cm-icon" onClick={() => setExpanded(value => !value)}
           title={expanded ? t('Exit map view') : t('Expand map')}
           aria-label={expanded ? t('Exit map view') : t('Expand map')}>
           {expanded ? <Minimize size={16} /> : <Maximize size={16} />}
@@ -833,7 +833,7 @@ export const MapChart: React.FC<MapChartProps> = ({ currentTime, onMapClick, loc
 
       {hoveredInfo && (
         <div 
-          className="fixed pointer-events-none z-[100] bg-black/90 border border-zinc-700 rounded-lg px-3 py-2 shadow-2xl backdrop-blur-sm flex flex-col gap-0.5 min-w-[140px]"
+          className="fixed pointer-events-none z-[100] cm-popover px-3 py-2 flex flex-col gap-0.5 min-w-[140px]"
           style={{ 
             left: Math.max(8, Math.min(hoveredInfo.x + 15, window.innerWidth - 214)),
             top: Math.min(hoveredInfo.y + 15, window.innerHeight - 80), maxWidth: 206,
@@ -841,8 +841,8 @@ export const MapChart: React.FC<MapChartProps> = ({ currentTime, onMapClick, loc
           }}
         >
           <div className="flex items-center justify-between gap-4">
-            <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">{t('Local Time')}</span>
-            <span className="text-[10px] font-mono font-bold text-blue-400 bg-blue-500/10 px-1.5 py-0.5 rounded">
+            <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">{t('Local Time')}</span>
+            <span className="text-[10px] font-mono font-bold text-primary bg-primary/10 px-1.5 py-0.5 rounded">
               {hoveredInfo.time}
             </span>
           </div>

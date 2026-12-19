@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#09090b" />
+    <meta name="theme-color" content="#030405" />
     <title>ChronoMap para Android: app gratis de reloj mundial y husos horarios | ChronoMap</title>
     <meta name="description" content="Descarga ChronoMap en Google Play: app gratis de reloj mundial para Android con globo 3D, conversor de husos horarios, planificador de reuniones, herramientas de viaje y recordatorios. Sin cuenta ni anuncios." />
     <meta name="robots" content="index, follow" />
@@ -67,40 +67,33 @@
       }
     </script>
   </head>
-  <body class="min-h-screen antialiased relative overflow-x-hidden selection:bg-blue-500/30 selection:text-white">
-    <header class="sticky top-0 z-40 w-full border-b border-white/5 bg-[#09090b]/85 backdrop-blur-md">
-      <nav class="max-w-5xl mx-auto flex items-center justify-between gap-4 px-4 sm:px-6 h-14">
-        <a href="/es" class="inline-flex items-center gap-2 group shrink-0" aria-label="Inicio de ChronoMap">
-          <span class="relative w-6 h-6 flex items-center justify-center shrink-0">
-            <span class="absolute inset-0 rounded-full border-[1.5px] border-zinc-700/50 animate-[spin_12s_linear_infinite]"></span>
-            <span class="absolute inset-1 rounded-full border-[1.5px] border-blue-500/80 border-t-transparent animate-[spin_8s_linear_infinite_reverse]"></span>
-            <span class="w-1.5 h-1.5 rounded-full bg-blue-500 drop-shadow-[0_0_5px_rgba(59,130,246,0.9)]"></span>
-          </span>
-          <span class="text-[15px] font-semibold tracking-tight text-white group-hover:text-blue-400 transition-colors">ChronoMap</span>
-        </a>
-        <div class="flex items-center gap-x-4 sm:gap-x-5 text-[13px] text-zinc-400">
-          <a href="/es/time-zone-map" class="hover:text-white transition-colors whitespace-nowrap">Husos horarios</a>
-          <a href="/es/time-zone-converter" class="hover:text-white transition-colors whitespace-nowrap hidden sm:inline">Conversor</a>
-          <a href="/es/meeting-planner" class="hover:text-white transition-colors whitespace-nowrap hidden sm:inline">Planificador</a>
-          <a href="/es/flight-time-calculator" class="hover:text-white transition-colors whitespace-nowrap hidden md:inline">Vuelos</a>
-          <a href="/es/jet-lag-calculator" class="hover:text-white transition-colors whitespace-nowrap hidden lg:inline">Jet lag</a>
-          <a href="/es/flight-route-map" class="hover:text-white transition-colors whitespace-nowrap hidden lg:inline">Ruta</a>
-          <a href="/android" hreflang="en" class="text-zinc-500 hover:text-white transition-colors border-l border-white/10 pl-4">EN</a>
+  <body class="min-h-screen relative">
+    <header class="site-header">
+      <nav>
+        <a href="/es" class="cm-brand" aria-label="Inicio de ChronoMap">ChronoMap</a>
+        <div class="site-links">
+          <a href="/es/time-zone-map">Husos horarios</a>
+          <a href="/es/time-zone-converter">Conversor</a>
+          <a href="/es/meeting-planner">Planificador</a>
+          <a href="/es/flight-time-calculator">Vuelos</a>
+          <a href="/es/jet-lag-calculator">Jet lag</a>
+          <a href="/es/flight-route-map">Ruta</a>
         </div>
+        <a href="/android" hreflang="en" class="cm-button">EN</a>
       </nav>
     </header>
-    <main class="relative z-10 flex flex-col items-center px-4 sm:px-6 pt-10 pb-28">
-      <header class="max-w-2xl w-full text-center flex flex-col items-center mb-10 reveal">
-        <img src="/icons/icon-192.png" alt="" width="192" height="192" class="w-16 h-16 rounded-2xl mb-5 shadow-[0_0_30px_rgba(59,130,246,0.25)]" />
-        <h1 class="text-4xl sm:text-5xl md:text-[54px] leading-[1.08] font-semibold tracking-tight text-shimmer mb-4">ChronoMap para Android</h1>
-        <p class="text-base sm:text-lg text-zinc-400 leading-relaxed max-w-xl mb-7">El mapa del reloj mundial, el conversor de husos horarios, el planificador de reuniones y las herramientas de viaje, en una app para tu móvil. Gratis, sin anuncios y sin cuenta.</p>
+    <main class="relative z-10 flex flex-col items-center px-4 sm:px-6 pt-10 pb-14">
+      <header class="max-w-2xl w-full text-center flex flex-col items-center mb-10">
+        <img src="/icons/icon-192.png" alt="" width="192" height="192" class="w-16 h-16 rounded-2xl mb-5" />
+        <h1 class="mb-4">ChronoMap para Android</h1>
+        <p class="max-w-xl mb-7">El mapa del reloj mundial, el conversor de husos horarios, el planificador de reuniones y las herramientas de viaje, en una app para tu móvil. Gratis, sin anuncios y sin cuenta.</p>
         <a href="https://play.google.com/store/apps/details?id=top.chronomap.app&amp;utm_source=chronomap.top&amp;utm_medium=website&amp;utm_campaign=android_page_es" target="_blank" rel="noopener" class="inline-block rounded-xl transition-transform hover:scale-[1.03] focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500">
           <img src="/badges/google-play-es.png" alt="Disponible en Google Play" width="646" height="250" class="h-[72px] w-auto" />
         </a>
         <p class="text-xs text-zinc-500 mt-3">Android 7.0 o posterior. En español e inglés.</p>
       </header>
 
-      <section class="w-full max-w-4xl mx-auto mb-14 reveal" style="animation-delay:.1s" aria-label="Capturas de pantalla">
+      <section class="w-full max-w-4xl mx-auto mb-14" aria-label="Capturas de pantalla">
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
           <img src="/screenshots/android/es/globe.webp" alt="Reloj mundial en un globo 3D" width="540" height="960" class="w-full h-auto rounded-2xl border border-white/10" loading="lazy" />
           <img src="/screenshots/android/es/cities.webp" alt="Ciudades fijadas con su hora actual" width="540" height="960" class="w-full h-auto rounded-2xl border border-white/10" loading="lazy" />
@@ -109,7 +102,7 @@
         </div>
       </section>
 
-      <section class="max-w-3xl w-full mx-auto mb-14 reveal">
+      <section class="max-w-3xl w-full mx-auto mb-14">
         <h2 class="text-2xl font-semibold tracking-tight text-white mb-6 text-center">Qué incluye</h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div class="glass-card rounded-xl p-5"><h3 class="text-sm font-semibold text-white mb-1">Reloj mundial y mapa</h3><p class="text-sm text-zinc-400 leading-relaxed">Hora actual de ciudades de todo el mundo en un globo 3D o un mapa plano. Fija ciudades, compáralas y mueve la línea de tiempo para ver horas pasadas o futuras.</p></div>
@@ -119,7 +112,7 @@
         </div>
       </section>
 
-      <section class="max-w-2xl w-full mx-auto mb-14 reveal glass-panel rounded-2xl p-6 sm:p-8">
+      <section class="max-w-2xl w-full mx-auto mb-14 glass-panel rounded-2xl p-6 sm:p-8">
         <h2 class="text-xl font-semibold text-white mb-4">Cómo instalarla</h2>
         <ol class="space-y-3 text-sm text-zinc-400 leading-relaxed list-decimal list-inside">
           <li>Abre <a href="https://play.google.com/store/apps/details?id=top.chronomap.app&amp;utm_source=chronomap.top&amp;utm_medium=website&amp;utm_campaign=android_page_es" target="_blank" rel="noopener" class="text-blue-400 hover:text-blue-300 transition-colors">ChronoMap en Google Play</a> en tu móvil.</li>
@@ -128,7 +121,7 @@
         </ol>
       </section>
 
-      <section class="max-w-2xl w-full mx-auto mb-14 reveal">
+      <section class="max-w-2xl w-full mx-auto mb-14">
         <h2 class="text-xl font-semibold text-white mb-5 text-center">Preguntas frecuentes</h2>
         <div class="space-y-3">
           <details class="faq group glass-card rounded-lg overflow-hidden">
@@ -150,16 +143,9 @@
         </div>
       </section>
 
-      <footer class="w-full text-center mt-2 reveal">
+      <footer class="w-full text-center mt-2">
         <div class="flex flex-col items-center gap-5">
-          <a href="/es" class="inline-flex items-center gap-2 group">
-            <span class="relative w-6 h-6 flex items-center justify-center shrink-0">
-              <span class="absolute inset-0 rounded-full border border-zinc-700"></span>
-              <span class="absolute inset-0.5 rounded-full border border-blue-500/60 border-t-transparent"></span>
-              <span class="w-1 h-1 rounded-full bg-white/50"></span>
-            </span>
-            <span class="text-sm font-medium text-zinc-400 group-hover:text-zinc-200 transition-colors">ChronoMap</span>
-          </a>
+          <a href="/es" class="cm-brand">ChronoMap</a>
           <nav class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[13px] text-zinc-500">
             <a href="/es" class="hover:text-zinc-300 transition-colors">Reloj mundial</a>
             <a href="/es/time-zone-map" class="hover:text-zinc-300 transition-colors">Mapa de husos horarios</a>

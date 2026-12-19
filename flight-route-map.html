@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#09090b" />
+    <meta name="theme-color" content="#030405" />
     <title>Flight Route Map — Plot Airports, Layovers &amp; Local Times | ChronoMap</title>
     <meta name="description" content="Free flight route map. Add airports and layovers, see the great-circle route on a world map, and get the local arrival, departure and layover times at every stop — time-zone aware." />
     <meta name="keywords" content="flight route map, multi city flight planner, flight itinerary time zones, layover time calculator, flight map with times, airport route map, connecting flight time" />
@@ -59,41 +59,34 @@
       }
     </script>
   </head>
-  <body class="min-h-screen antialiased relative overflow-x-hidden selection:bg-blue-500/30 selection:text-white">
-    <header class="sticky top-0 z-40 w-full border-b border-white/5 bg-[#09090b]/85 backdrop-blur-md">
-      <nav class="max-w-5xl mx-auto flex items-center justify-between gap-4 px-4 sm:px-6 h-14">
-        <a href="/" class="inline-flex items-center gap-2 group shrink-0" aria-label="ChronoMap home">
-          <span class="relative w-6 h-6 flex items-center justify-center shrink-0">
-            <span class="absolute inset-0 rounded-full border-[1.5px] border-zinc-700/50 animate-[spin_12s_linear_infinite]"></span>
-            <span class="absolute inset-1 rounded-full border-[1.5px] border-blue-500/80 border-t-transparent animate-[spin_8s_linear_infinite_reverse]"></span>
-            <span class="w-1.5 h-1.5 rounded-full bg-blue-500 drop-shadow-[0_0_5px_rgba(59,130,246,0.9)]"></span>
-          </span>
-          <span class="text-[15px] font-semibold tracking-tight text-white group-hover:text-blue-400 transition-colors">ChronoMap</span>
-        </a>
-        <div class="flex items-center gap-x-4 sm:gap-x-5 text-[13px] text-zinc-400">
-          <a href="/time-zone-map" class="hover:text-white transition-colors whitespace-nowrap">Time zones</a>
-          <a href="/time-zone-converter" class="hover:text-white transition-colors whitespace-nowrap hidden sm:inline">Converter</a>
-          <a href="/meeting-planner" class="hover:text-white transition-colors whitespace-nowrap hidden sm:inline">Planner</a>
-          <a href="/flight-time-calculator" class="hover:text-white transition-colors whitespace-nowrap hidden md:inline">Flight time</a>
-          <a href="/jet-lag-calculator" class="hover:text-white transition-colors whitespace-nowrap hidden lg:inline">Jet lag</a>
-          <a href="/flight-route-map" class="hover:text-white transition-colors whitespace-nowrap hidden lg:inline">Route</a>
-          <a href="/es/flight-route-map" hreflang="es" class="text-zinc-500 hover:text-white transition-colors border-l border-white/10 pl-4">ES</a>
+  <body class="min-h-screen relative">
+    <header class="site-header">
+      <nav>
+        <a href="/" class="cm-brand" aria-label="ChronoMap home">ChronoMap</a>
+        <div class="site-links">
+          <a href="/time-zone-map">Time zones</a>
+          <a href="/time-zone-converter">Converter</a>
+          <a href="/meeting-planner">Planner</a>
+          <a href="/flight-time-calculator">Flight time</a>
+          <a href="/jet-lag-calculator">Jet lag</a>
+          <a href="/flight-route-map" aria-current="page">Route</a>
         </div>
+        <a href="/es/flight-route-map" hreflang="es" class="cm-button">ES</a>
       </nav>
     </header>
-    <main class="relative z-10 flex flex-col items-center px-4 sm:px-6 pt-10 pb-28">
-      <header class="max-w-2xl w-full text-center flex flex-col items-center mb-10 reveal">
-        <h1 class="text-4xl sm:text-5xl md:text-[54px] leading-[1.08] font-semibold tracking-tight text-shimmer mb-4">Flight Route Map</h1>
-        <p class="text-base sm:text-lg text-zinc-400 leading-relaxed max-w-xl">Map a trip across airports and layovers, and see the local time at every stop. The route is drawn on a world map; time zones handled for you.</p>
+    <main class="relative z-10 flex flex-col items-center px-4 sm:px-6 pt-10 pb-14">
+      <header class="max-w-2xl w-full text-center flex flex-col items-center mb-10">
+        <h1 class="mb-4">Flight Route Map</h1>
+        <p class="max-w-xl">Map a trip across airports and layovers, and see the local time at every stop. The route is drawn on a world map; time zones handled for you.</p>
       </header>
 
-      <div class="w-full max-w-3xl mx-auto mb-16 reveal" style="animation-delay:.1s">
+      <div class="w-full max-w-3xl mx-auto mb-16">
         <div id="route-app">
           <div class="glass-panel rounded-2xl p-8 text-center text-zinc-500">Loading the flight route map…</div>
         </div>
       </div>
 
-      <section class="max-w-2xl w-full mx-auto mb-14 reveal glass-panel rounded-2xl p-6 sm:p-8 relative overflow-hidden">
+      <section class="max-w-2xl w-full mx-auto mb-14 glass-panel rounded-2xl p-6 sm:p-8 relative overflow-hidden">
         <div class="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-transparent pointer-events-none"></div>
         <h2 class="text-xl font-semibold text-white mb-4 relative z-10">Plan a multi-stop trip across time zones</h2>
         <div class="space-y-4 text-sm text-zinc-400 leading-relaxed relative z-10">
@@ -102,7 +95,7 @@
         </div>
       </section>
 
-      <section class="max-w-2xl w-full mx-auto mb-14 reveal">
+      <section class="max-w-2xl w-full mx-auto mb-14">
         <h2 class="text-xl font-semibold text-white mb-5 text-center">Frequently asked questions</h2>
         <div class="space-y-3">
           <details class="faq group glass-card rounded-lg overflow-hidden">
@@ -128,16 +121,9 @@
         </div>
       </section>
 
-      <footer class="w-full text-center mt-2 reveal">
+      <footer class="w-full text-center mt-2">
         <div class="flex flex-col items-center gap-5">
-          <a href="/" class="inline-flex items-center gap-2 group">
-            <span class="relative w-6 h-6 flex items-center justify-center shrink-0">
-              <span class="absolute inset-0 rounded-full border border-zinc-700"></span>
-              <span class="absolute inset-0.5 rounded-full border border-blue-500/60 border-t-transparent"></span>
-              <span class="w-1 h-1 rounded-full bg-white/50"></span>
-            </span>
-            <span class="text-sm font-medium text-zinc-400 group-hover:text-zinc-200 transition-colors">ChronoMap</span>
-          </a>
+          <a href="/" class="cm-brand">ChronoMap</a>
           <nav class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[13px] text-zinc-500">
             <a href="/" class="hover:text-zinc-300 transition-colors">World clock map</a>
             <a href="/flight-time-calculator" class="hover:text-zinc-300 transition-colors">Flight time</a>

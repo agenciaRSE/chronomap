@@ -45,71 +45,46 @@ const breadcrumb = (crumbs) => `<script type="application/ld+json">
       })}
     </script>`;
 
-const LOGO = `<a href="/" class="inline-flex items-center gap-3 mb-8 group shrink-0">
-      <span class="relative w-8 h-8 flex items-center justify-center shrink-0">
-        <span class="absolute inset-0 rounded-full border-[1.5px] border-zinc-700/50 animate-[spin_12s_linear_infinite]"></span>
-        <span class="absolute inset-1 rounded-full border-[1.5px] border-blue-500/80 border-t-transparent animate-[spin_8s_linear_infinite_reverse]"></span>
-        <span class="w-2 h-2 rounded-full bg-blue-500 drop-shadow-[0_0_5px_rgba(59,130,246,0.9)]"></span>
-      </span>
-      <span class="text-[20px] font-semibold tracking-tight text-white group-hover:text-blue-400 transition-colors">ChronoMap</span>
-    </a>`;
-
 const HEAD_FONTS = `<link rel="stylesheet" href="/src/fonts.css">`;
 
 // Sticky top nav for the static interior pages — real crawlable internal links on
 // every page (helps SEO + navigation). `alt` is the other-language twin URL (or '').
-const HEADER_LOGO = `<span class="relative w-6 h-6 flex items-center justify-center shrink-0">
-          <span class="absolute inset-0 rounded-full border-[1.5px] border-zinc-700/50 animate-[spin_12s_linear_infinite]"></span>
-          <span class="absolute inset-1 rounded-full border-[1.5px] border-blue-500/80 border-t-transparent animate-[spin_8s_linear_infinite_reverse]"></span>
-          <span class="w-1.5 h-1.5 rounded-full bg-blue-500 drop-shadow-[0_0_5px_rgba(59,130,246,0.9)]"></span>
-        </span>`;
 function headerEn(alt) {
-  return `<header class="sticky top-0 z-40 w-full border-b border-white/5 bg-[#09090b]/85 backdrop-blur-md">
-      <nav class="max-w-5xl mx-auto flex items-center justify-between gap-4 px-4 sm:px-6 h-14">
-        <a href="/" class="inline-flex items-center gap-2 group shrink-0" aria-label="ChronoMap home">${HEADER_LOGO}
-          <span class="text-[15px] font-semibold tracking-tight text-white group-hover:text-blue-400 transition-colors">ChronoMap</span>
-        </a>
-        <div class="flex items-center gap-x-4 sm:gap-x-5 text-[13px] text-zinc-400">
-          <a href="/time-zone-map" class="hover:text-white transition-colors whitespace-nowrap">Time zones</a>
-          <a href="/time-zone-converter" class="hover:text-white transition-colors whitespace-nowrap hidden sm:inline">Converter</a>
-          <a href="/meeting-planner" class="hover:text-white transition-colors whitespace-nowrap hidden sm:inline">Planner</a>
-          <a href="/flight-time-calculator" class="hover:text-white transition-colors whitespace-nowrap hidden md:inline">Flight time</a>
-          <a href="/jet-lag-calculator" class="hover:text-white transition-colors whitespace-nowrap hidden lg:inline">Jet lag</a>
-          <a href="/flight-route-map" class="hover:text-white transition-colors whitespace-nowrap hidden lg:inline">Route</a>
-          ${alt ? `<a href="${alt}" hreflang="es" class="text-zinc-500 hover:text-white transition-colors border-l border-white/10 pl-4">ES</a>` : ''}
+  return `<header class="site-header">
+      <nav>
+        <a href="/" class="cm-brand" aria-label="ChronoMap home">ChronoMap</a>
+        <div class="site-links">
+          <a href="/time-zone-map">Time zones</a>
+          <a href="/time-zone-converter">Converter</a>
+          <a href="/meeting-planner">Planner</a>
+          <a href="/flight-time-calculator">Flight time</a>
+          <a href="/jet-lag-calculator">Jet lag</a>
+          <a href="/flight-route-map">Route</a>
         </div>
+        ${alt ? `<a href="${alt}" hreflang="es" class="cm-button">ES</a>` : ''}
       </nav>
     </header>`;
 }
 function headerEs(alt) {
-  return `<header class="sticky top-0 z-40 w-full border-b border-white/5 bg-[#09090b]/85 backdrop-blur-md">
-      <nav class="max-w-5xl mx-auto flex items-center justify-between gap-4 px-4 sm:px-6 h-14">
-        <a href="/es" class="inline-flex items-center gap-2 group shrink-0" aria-label="Inicio de ChronoMap">${HEADER_LOGO}
-          <span class="text-[15px] font-semibold tracking-tight text-white group-hover:text-blue-400 transition-colors">ChronoMap</span>
-        </a>
-        <div class="flex items-center gap-x-4 sm:gap-x-5 text-[13px] text-zinc-400">
-          <a href="/es/time-zone-map" class="hover:text-white transition-colors whitespace-nowrap">Husos horarios</a>
-          <a href="/es/time-zone-converter" class="hover:text-white transition-colors whitespace-nowrap hidden sm:inline">Conversor</a>
-          <a href="/es/meeting-planner" class="hover:text-white transition-colors whitespace-nowrap hidden sm:inline">Planificador</a>
-          <a href="/es/flight-time-calculator" class="hover:text-white transition-colors whitespace-nowrap hidden md:inline">Vuelos</a>
-          <a href="/es/jet-lag-calculator" class="hover:text-white transition-colors whitespace-nowrap hidden lg:inline">Jet lag</a>
-          <a href="/es/flight-route-map" class="hover:text-white transition-colors whitespace-nowrap hidden lg:inline">Ruta</a>
-          ${alt ? `<a href="${alt}" hreflang="en" class="text-zinc-500 hover:text-white transition-colors border-l border-white/10 pl-4">EN</a>` : ''}
+  return `<header class="site-header">
+      <nav>
+        <a href="/es" class="cm-brand" aria-label="Inicio de ChronoMap">ChronoMap</a>
+        <div class="site-links">
+          <a href="/es/time-zone-map">Husos horarios</a>
+          <a href="/es/time-zone-converter">Conversor</a>
+          <a href="/es/meeting-planner">Planificador</a>
+          <a href="/es/flight-time-calculator">Vuelos</a>
+          <a href="/es/jet-lag-calculator">Jet lag</a>
+          <a href="/es/flight-route-map">Ruta</a>
         </div>
+        ${alt ? `<a href="${alt}" hreflang="en" class="cm-button">EN</a>` : ''}
       </nav>
     </header>`;
 }
 
-const FOOTER = `<footer class="w-full text-center mt-2 reveal">
+const FOOTER = `<footer class="w-full text-center mt-2">
         <div class="flex flex-col items-center gap-5">
-          <a href="/" class="inline-flex items-center gap-2 group">
-            <span class="relative w-6 h-6 flex items-center justify-center shrink-0">
-              <span class="absolute inset-0 rounded-full border border-zinc-700"></span>
-              <span class="absolute inset-0.5 rounded-full border border-blue-500/60 border-t-transparent"></span>
-              <span class="w-1 h-1 rounded-full bg-white/50"></span>
-            </span>
-            <span class="text-sm font-medium text-zinc-400 group-hover:text-zinc-200 transition-colors">ChronoMap</span>
-          </a>
+          <a href="/" class="cm-brand">ChronoMap</a>
           <nav class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[13px] text-zinc-500">
             <a href="/" class="hover:text-zinc-300 transition-colors">World clock map</a>
             <a href="/time" class="hover:text-zinc-300 transition-colors">Cities</a>
@@ -210,7 +185,6 @@ function dstSentenceEs(name, tz) {
     : `${name} observa el horario de verano. Los relojes se atrasan una hora (termina el horario de verano) el ${date}.`;
 }
 
-const LOGO_ES = LOGO.replace('href="/"', 'href="/es"');
 
 // ---- City enrichment: quick facts, best time to call, nearby cities ----
 // src/city-data.json: slug → [lat, lng, metro population in millions]. Cities
@@ -350,7 +324,7 @@ function cityEnrichment(c, x, esLang) {
     x.d ? row(L.pop, `≈ ${x.d[2]} ${esLang ? 'millones' : 'million'}`) : '',
     x.d ? row(L.coords, `${Math.abs(x.d[0])}°${x.d[0] < 0 ? 'S' : 'N'}, ${Math.abs(x.d[1])}°${x.d[1] < 0 ? 'W' : 'E'}`) : '',
   ].filter(Boolean).join('\n          ');
-  const factsHtml = `<section class="max-w-2xl w-full mx-auto mb-14 reveal glass-panel rounded-2xl p-6 sm:p-8">
+  const factsHtml = `<section class="max-w-2xl w-full mx-auto mb-14 glass-panel rounded-2xl p-6 sm:p-8">
         <h2 class="text-xl font-semibold text-white mb-5">${L.facts}</h2>
         <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2 text-sm">
           ${rows}
@@ -365,7 +339,7 @@ function cityEnrichment(c, x, esLang) {
   const calls = refs.map(([rn, rtz]) => callInfo(name, c.tz, rn, rtz, esLang));
   // Windows use offsets from build time, and every reference city observes DST.
   const callNote = esLang ? 'El horario de verano puede mover estas franjas una hora en algunas épocas del año.' : 'Daylight saving time can move these windows by an hour at some times of year.';
-  const callHtml = refs.length ? `<section class="max-w-2xl w-full mx-auto mb-14 reveal glass-panel rounded-2xl p-6 sm:p-8">
+  const callHtml = refs.length ? `<section class="max-w-2xl w-full mx-auto mb-14 glass-panel rounded-2xl p-6 sm:p-8">
         <h2 class="text-xl font-semibold text-white mb-4">${L.call}</h2>
         <div class="space-y-4 text-sm text-zinc-400 leading-relaxed">
           ${calls.map((ci) => `<p>${esc(ci.sentence)} ${esc(ci.rec)}</p>`).join('\n          ')}
@@ -373,13 +347,13 @@ function cityEnrichment(c, x, esLang) {
         </div>
       </section>` : '';
 
-  const nearHtml = x.nearby.length ? `<section class="max-w-2xl w-full mx-auto mb-14 reveal text-center">
+  const nearHtml = x.nearby.length ? `<section class="max-w-2xl w-full mx-auto mb-14 text-center">
         <h2 class="text-xl font-semibold text-white mb-5">${L.near}</h2>
         <div class="flex flex-wrap gap-2 justify-center">
           ${x.nearby.map(({ o, km }) => {
             const href = esLang && ES_CITY[o.slug] ? `/es/time/${o.slug}` : `/time/${o.slug}`;
             const oname = esLang && ES_CITY[o.slug] ? ES_CITY[o.slug].name : o.name;
-            return `<a href="${href}" class="glass-card card-hover rounded-lg px-3 py-2 text-sm text-zinc-300 hover:text-blue-300 transition-colors">${esc(oname)} <span class="text-zinc-500">· ${Math.round(km / 10) * 10} km</span></a>`;
+            return `<a href="${href}" class="glass-card rounded-lg px-3 py-2 text-sm text-zinc-300 hover:text-blue-300 transition-colors">${esc(oname)} <span class="text-zinc-500">· ${Math.round(km / 10) * 10} km</span></a>`;
           }).join('\n          ')}
         </div>
       </section>` : '';
@@ -411,7 +385,7 @@ function cityPageEs(c, es, x) {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#09090b" />
+    <meta name="theme-color" content="#030405" />
     <title>Hora actual en ${name} — Hora local en vivo y zona horaria | ChronoMap</title>
     <meta name="description" content="¿Qué hora es en ${name}, ${country}? Consulta la hora local actual en vivo en ${name}, su zona horaria ${tz} y su offset UTC, y compárala con las principales ciudades del mundo." />
     <meta name="keywords" content="hora actual en ${name}, qué hora es en ${name}, hora en ${name} ahora, zona horaria de ${name}, hora local de ${name}" />
@@ -451,19 +425,19 @@ function cityPageEs(c, es, x) {
       }
     </script>
   </head>
-  <body class="min-h-screen antialiased relative overflow-x-hidden selection:bg-blue-500/30 selection:text-white">
+  <body class="min-h-screen relative">
     ${headerEs(`/time/${c.slug}`)}
-    <main class="relative z-10 flex flex-col items-center px-4 sm:px-6 pt-10 pb-28">
-      <header class="max-w-2xl w-full text-center flex flex-col items-center mb-10 reveal">
-        <h1 class="text-4xl sm:text-5xl md:text-[54px] leading-[1.08] font-semibold tracking-tight text-shimmer mb-4">Hora actual en ${name}</h1>
-        <p class="text-base sm:text-lg text-zinc-400 leading-relaxed max-w-xl">La hora local en vivo en ${name}, ${country} — ${tzLabel} (${tz}). Compárala con las principales ciudades más abajo, o abre el <a href="/es" class="text-blue-400 hover:text-blue-300 transition-colors">mapa del reloj mundial</a> completo.</p>
+    <main class="relative z-10 flex flex-col items-center px-4 sm:px-6 pt-10 pb-14">
+      <header class="max-w-2xl w-full text-center flex flex-col items-center mb-10">
+        <h1 class="mb-4">Hora actual en ${name}</h1>
+        <p class="max-w-xl">La hora local en vivo en ${name}, ${country} — ${tzLabel} (${tz}). Compárala con las principales ciudades más abajo, o abre el <a href="/es" class="text-blue-400 hover:text-blue-300 transition-colors">mapa del reloj mundial</a> completo.</p>
       </header>
 
-      <div class="w-full max-w-2xl mx-auto mb-14 reveal" style="animation-delay:.1s" id="city-app">
+      <div class="w-full max-w-2xl mx-auto mb-14" id="city-app">
         <div class="glass-panel rounded-2xl p-8 text-center text-zinc-500">Cargando el reloj en vivo de ${name}…</div>
       </div>
 
-      <section class="max-w-2xl w-full mx-auto mb-14 reveal glass-panel rounded-2xl p-6 sm:p-8 relative overflow-hidden">
+      <section class="max-w-2xl w-full mx-auto mb-14 glass-panel rounded-2xl p-6 sm:p-8 relative overflow-hidden">
         <div class="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-transparent pointer-events-none"></div>
         <h2 class="text-xl font-semibold text-white mb-4 relative z-10">La hora en ${name}</h2>
         <div class="space-y-4 text-sm text-zinc-400 leading-relaxed relative z-10">
@@ -475,7 +449,7 @@ function cityPageEs(c, es, x) {
 
       ${enr.sectionsHtml}
 
-      <section class="max-w-2xl w-full mx-auto mb-14 reveal">
+      <section class="max-w-2xl w-full mx-auto mb-14">
         <h2 class="text-xl font-semibold text-white mb-5 text-center">Preguntas frecuentes</h2>
         <div class="space-y-3">
           <details class="faq group glass-card rounded-lg overflow-hidden">
@@ -494,16 +468,9 @@ function cityPageEs(c, es, x) {
         </div>
       </section>
 
-      <footer class="w-full text-center mt-2 reveal">
+      <footer class="w-full text-center mt-2">
         <div class="flex flex-col items-center gap-5">
-          <a href="/es" class="inline-flex items-center gap-2 group">
-            <span class="relative w-6 h-6 flex items-center justify-center shrink-0">
-              <span class="absolute inset-0 rounded-full border border-zinc-700"></span>
-              <span class="absolute inset-0.5 rounded-full border border-blue-500/60 border-t-transparent"></span>
-              <span class="w-1 h-1 rounded-full bg-white/50"></span>
-            </span>
-            <span class="text-sm font-medium text-zinc-400 group-hover:text-zinc-200 transition-colors">ChronoMap</span>
-          </a>
+          <a href="/es" class="cm-brand">ChronoMap</a>
           <nav class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[13px] text-zinc-500">
             <a href="/es" class="hover:text-zinc-300 transition-colors">Reloj mundial</a>
             <a href="/es/time-zone-map" class="hover:text-zinc-300 transition-colors">Mapa de husos horarios</a>
@@ -538,7 +505,7 @@ function cityPage(c, hasEs, x) {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#09090b" />
+    <meta name="theme-color" content="#030405" />
     <title>Current Time in ${name} — Live Local Time &amp; Time Zone | ChronoMap</title>
     <meta name="description" content="What time is it in ${name}, ${country}? See the live current local time in ${name}, its ${tz} time zone and UTC offset, and compare it with major cities around the world." />
     <meta name="keywords" content="current time in ${name}, what time is it in ${name}, ${name} time now, ${name} time zone, ${name} local time" />
@@ -567,19 +534,19 @@ function cityPage(c, hasEs, x) {
     </script>
     ${breadcrumb([{ name: 'Home', path: '/' }, { name: 'Cities', path: '/time' }, { name: `Time in ${c.name}`, path: `/time/${c.slug}` }])}
   </head>
-  <body class="min-h-screen antialiased relative overflow-x-hidden selection:bg-blue-500/30 selection:text-white">
+  <body class="min-h-screen relative">
     ${headerEn(hasEs ? `/es/time/${c.slug}` : '')}
-    <main class="relative z-10 flex flex-col items-center px-4 sm:px-6 pt-10 pb-28">
-      <header class="max-w-2xl w-full text-center flex flex-col items-center mb-10 reveal">
-        <h1 class="text-4xl sm:text-5xl md:text-[54px] leading-[1.08] font-semibold tracking-tight text-shimmer mb-4">Current Time in ${name}</h1>
-        <p class="text-base sm:text-lg text-zinc-400 leading-relaxed max-w-xl">The live local time in ${name}, ${country} — ${tzLabel} (${tz}). Compare it with major cities below, or open the full <a href="/" class="text-blue-400 hover:text-blue-300 transition-colors">world clock map</a>.</p>
+    <main class="relative z-10 flex flex-col items-center px-4 sm:px-6 pt-10 pb-14">
+      <header class="max-w-2xl w-full text-center flex flex-col items-center mb-10">
+        <h1 class="mb-4">Current Time in ${name}</h1>
+        <p class="max-w-xl">The live local time in ${name}, ${country} — ${tzLabel} (${tz}). Compare it with major cities below, or open the full <a href="/" class="text-blue-400 hover:text-blue-300 transition-colors">world clock map</a>.</p>
       </header>
 
-      <div class="w-full max-w-2xl mx-auto mb-14 reveal" style="animation-delay:.1s" id="city-app">
+      <div class="w-full max-w-2xl mx-auto mb-14" id="city-app">
         <div class="glass-panel rounded-2xl p-8 text-center text-zinc-500">Loading the live clock for ${name}…</div>
       </div>
 
-      <section class="max-w-2xl w-full mx-auto mb-14 reveal glass-panel rounded-2xl p-6 sm:p-8 relative overflow-hidden">
+      <section class="max-w-2xl w-full mx-auto mb-14 glass-panel rounded-2xl p-6 sm:p-8 relative overflow-hidden">
         <div class="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-transparent pointer-events-none"></div>
         <h2 class="text-xl font-semibold text-white mb-4 relative z-10">Time in ${name}</h2>
         <div class="space-y-4 text-sm text-zinc-400 leading-relaxed relative z-10">
@@ -592,7 +559,7 @@ function cityPage(c, hasEs, x) {
 
       ${enr.sectionsHtml}
 
-      <section class="max-w-2xl w-full mx-auto mb-14 reveal">
+      <section class="max-w-2xl w-full mx-auto mb-14">
         <h2 class="text-xl font-semibold text-white mb-5 text-center">Frequently asked questions</h2>
         <div class="space-y-3">
           <details class="faq group glass-card rounded-lg overflow-hidden">
@@ -653,7 +620,7 @@ function zoneComparePage(a, b) {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#09090b" />
+    <meta name="theme-color" content="#030405" />
     <title>${an} to ${bn} — Time Difference &amp; Converter | ChronoMap</title>
     <meta name="description" content="Convert ${an} (${esc(a.name)}, ${esc(a.off)}) to ${bn} (${esc(b.name)}, ${esc(b.off)}). ${esc(gap)} See both live clocks and convert any time between ${an} and ${bn}." />
     <meta name="keywords" content="${a.abbr} to ${b.abbr}, ${a.abbr} to ${b.abbr} converter, ${a.abbr} to ${b.abbr} time difference, convert ${a.abbr} to ${b.abbr}, ${a.name} to ${b.name}" />
@@ -683,19 +650,19 @@ function zoneComparePage(a, b) {
     </script>
     ${breadcrumb([{ name: 'Home', path: '/' }, { name: 'Cities', path: '/time' }, { name: `${a.abbr} to ${b.abbr}`, path: `/time/${slug}` }])}
   </head>
-  <body class="min-h-screen antialiased relative overflow-x-hidden selection:bg-blue-500/30 selection:text-white">
+  <body class="min-h-screen relative">
     ${headerEn('')}
-    <main class="relative z-10 flex flex-col items-center px-4 sm:px-6 pt-10 pb-28">
-      <header class="max-w-2xl w-full text-center flex flex-col items-center mb-10 reveal">
-        <h1 class="text-4xl sm:text-5xl md:text-[52px] leading-[1.08] font-semibold tracking-tight text-shimmer mb-4">${an} to ${bn}</h1>
-        <p class="text-base sm:text-lg text-zinc-400 leading-relaxed max-w-xl">Convert ${esc(a.name)} (${an}) to ${esc(b.name)} (${bn}), live. ${esc(gap)} Pick any time below, or open the full <a href="/" class="text-blue-400 hover:text-blue-300 transition-colors">world clock map</a>.</p>
+    <main class="relative z-10 flex flex-col items-center px-4 sm:px-6 pt-10 pb-14">
+      <header class="max-w-2xl w-full text-center flex flex-col items-center mb-10">
+        <h1 class="mb-4">${an} to ${bn}</h1>
+        <p class="max-w-xl">Convert ${esc(a.name)} (${an}) to ${esc(b.name)} (${bn}), live. ${esc(gap)} Pick any time below, or open the full <a href="/" class="text-blue-400 hover:text-blue-300 transition-colors">world clock map</a>.</p>
       </header>
 
-      <div class="w-full max-w-2xl mx-auto mb-14 reveal" style="animation-delay:.1s" id="compare-app">
+      <div class="w-full max-w-2xl mx-auto mb-14" id="compare-app">
         <div class="glass-panel rounded-2xl p-8 text-center text-zinc-500">Loading live ${an} and ${bn} clocks…</div>
       </div>
 
-      <section class="max-w-2xl w-full mx-auto mb-14 reveal glass-panel rounded-2xl p-6 sm:p-8 relative overflow-hidden">
+      <section class="max-w-2xl w-full mx-auto mb-14 glass-panel rounded-2xl p-6 sm:p-8 relative overflow-hidden">
         <div class="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-transparent pointer-events-none"></div>
         <h2 class="text-xl font-semibold text-white mb-4 relative z-10">${an} vs ${bn}</h2>
         <div class="space-y-4 text-sm text-zinc-400 leading-relaxed relative z-10">
@@ -750,7 +717,7 @@ function timeIndexPage(cities, zonePairs) {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#09090b" />
+    <meta name="theme-color" content="#030405" />
     <title>World Clock — Current Time in Cities Around the World | ChronoMap</title>
     <meta name="description" content="The current local time in ${cities.length} major cities, with live clocks, UTC offsets and daylight saving dates, plus popular time zone conversions." />
     <meta name="keywords" content="world clock, current time in cities, local time by city, time zone by city, city time list" />
@@ -765,23 +732,23 @@ function timeIndexPage(cities, zonePairs) {
     ${HEAD_FONTS}
     ${breadcrumb([{ name: 'Home', path: '/' }, { name: 'Cities', path: '/time' }])}
   </head>
-  <body class="min-h-screen antialiased relative overflow-x-hidden selection:bg-blue-500/30 selection:text-white">
+  <body class="min-h-screen relative">
     ${headerEn('')}
-    <main class="relative z-10 flex flex-col items-center px-4 sm:px-6 pt-10 pb-28">
-      <header class="max-w-2xl w-full text-center flex flex-col items-center mb-10 reveal">
-        <h1 class="text-4xl sm:text-5xl md:text-[52px] leading-[1.08] font-semibold tracking-tight text-shimmer mb-4">World Clock by City</h1>
-        <p class="text-base sm:text-lg text-zinc-400 leading-relaxed max-w-xl mb-6">The current local time in major cities around the world. Search this list, or open the full <a href="/" class="text-blue-400 hover:text-blue-300 transition-colors">world clock map</a>.</p>
-        <input id="city-search" type="search" placeholder="Search a city…" autocomplete="off" class="w-full max-w-sm bg-zinc-800/60 text-zinc-100 border border-white/10 rounded-lg px-4 py-2.5 text-sm placeholder:text-zinc-500 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition-all" />
+    <main class="relative z-10 flex flex-col items-center px-4 sm:px-6 pt-10 pb-14">
+      <header class="max-w-2xl w-full text-center flex flex-col items-center mb-10">
+        <h1 class="mb-4">World Clock by City</h1>
+        <p class="max-w-xl mb-6">The current local time in major cities around the world. Search this list, or open the full <a href="/" class="text-blue-400 hover:text-blue-300 transition-colors">world clock map</a>.</p>
+        <input id="city-search" type="search" placeholder="Search a city…" autocomplete="off" class="cm-field w-full max-w-sm px-4 py-2.5 text-sm" />
       </header>
 
-      <section class="max-w-4xl w-full mx-auto mb-14 reveal">
+      <section class="max-w-4xl w-full mx-auto mb-14">
         <div id="city-groups" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         ${regionsHtml}
         </div>
         <p id="no-results" class="hidden text-center text-zinc-500 text-sm mt-8">No city matches your search.</p>
       </section>
 
-      <section class="max-w-4xl w-full mx-auto mb-14 reveal">
+      <section class="max-w-4xl w-full mx-auto mb-14">
         <h2 class="text-xl font-semibold text-white mb-5 text-center">Popular time zone conversions</h2>
         <p class="text-sm text-zinc-500 text-center mb-5 max-w-xl mx-auto">For any other pair of cities or zones, use the <a href="/time-zone-converter" class="text-blue-400 hover:text-blue-300 transition-colors">time zone converter</a>.</p>
         <div class="glass-panel rounded-2xl p-5 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-x-4">

@@ -4,8 +4,7 @@ import { Sun, Moon, Calendar, Download } from 'lucide-react';
 import { googleCalUrl, icsDataUrl } from './lib/calendar';
 import { part, fmt, offsetMin, hm24, ymdInTz, wallToUtc } from './lib/tz';
 import { t } from './lib/i18n';
-import './lib/analytics';
-import './page.css';
+import './page';
 
 // Two-city comparator for /time/{a}-to-{b} pages. Reads both cities + IANA zones
 // from the ct-a-* / ct-b-* meta tags. SEO text is static HTML.
@@ -43,8 +42,7 @@ const Converter: React.FC<{ now: Date }> = ({ now }) => {
           value={hm}
           onChange={(e) => setCustom(e.target.value)}
           aria-label={`${t('in')} ${A.city}`}
-          className="bg-white/5 border border-white/10 rounded px-2 py-1 font-mono text-white focus:outline-none focus:ring-1 focus:ring-blue-500"
-          style={{ colorScheme: 'dark' }}
+          className="cm-field px-2 py-1 font-mono"
         />
         <span>{t('in')} <span className="text-white font-medium">{A.city}</span>,</span>
         <span className="text-zinc-500">{t("it's")}</span>
@@ -68,14 +66,14 @@ const Converter: React.FC<{ now: Date }> = ({ now }) => {
               href={googleCalUrl(title, instant, 30, details)}
               target="_blank"
               rel="noopener"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-blue-600 hover:bg-blue-500 text-white rounded-lg border border-blue-400/30 transition-all"
+              className="cm-button cm-primary text-xs"
             >
               <Calendar className="w-3.5 h-3.5" /> Google Calendar
             </a>
             <a
               href={icsDataUrl(title, instant, 30, details)}
               download="chronomap-time.ics"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-white/5 hover:bg-white/10 text-zinc-200 rounded-lg border border-white/10 transition-all"
+              className="cm-button text-xs"
             >
               <Download className="w-3.5 h-3.5" /> .ics
             </a>
@@ -125,7 +123,6 @@ const Comparator: React.FC = () => {
 
   return (
     <div className="glass-panel rounded-2xl overflow-hidden relative glow-line isolate">
-      <div className="absolute top-0 right-1/4 w-96 h-96 bg-blue-500/5 rounded-full blur-[100px] pointer-events-none" />
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 sm:p-6 relative">
         <Clock c={A} now={now} />
         <Clock c={B} now={now} />
