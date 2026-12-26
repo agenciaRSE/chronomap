@@ -176,6 +176,16 @@ const SiteMenu: React.FC = () => {
             {l.label}
           </a>
         ))}
+        {!inAndroidApp && (
+          <a
+            href={isES ? 'https://agenciarse.com/software-a-medida/' : 'https://agenciarse.com/en/custom-software/'}
+            target="_blank"
+            rel="noopener"
+            className="block mt-1 border-t border-white/10 px-3 py-2.5 text-xs text-slate-300 focus-visible:-outline-offset-2 hover:text-white transition-colors"
+          >
+            {t('Made by AGENCIA RSE')}
+          </a>
+        )}
       </nav>
     </div>
   );

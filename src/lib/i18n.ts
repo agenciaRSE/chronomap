@@ -86,6 +86,7 @@ const ES: Record<string, string> = {
   'ChronoMap for Android, free.': 'ChronoMap para Android, gratis.',
   'Embed a clock': 'Insertar un reloj',
   'About': 'Sobre ChronoMap',
+  'Made by AGENCIA RSE': 'Hecho por AGENCIA RSE',
   'Explore': 'Explorar',
   'Explore pages': 'Explorar páginas',
   'ChronoMap pages': 'Páginas de ChronoMap',
